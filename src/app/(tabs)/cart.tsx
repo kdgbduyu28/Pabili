@@ -216,17 +216,32 @@ export default function Cart() {
             <Text style={{ fontSize: 13, color: C.text }}>{t("All")}</Text>
             <View style={{ flex: 1 }} />
             {editing ? (
-              <Button
-                title={t('Delete ({n})', { n: selected.length })}
-                variant="outline"
-                disabled={!selected.length}
-                onPress={() => {
-                  tap();
-                  removeFromCart(selected.map((c) => c.key));
-                  setEditing(false);
-                }}
-                style={{ minWidth: 120 }}
-              />
+              <>
+                <Button
+                  title={t('Move to Likes')}
+                  variant="outline"
+                  icon="heart-outline"
+                  disabled={!selected.length}
+                  onPress={() => {
+                    tap();
+                    useShop.getState().moveToLikes(selected.map((c) => c.key));
+                    toast(t('Moved {n} to My Likes', { n: selected.length }), 'heart');
+                    setEditing(false);
+                  }}
+                  style={{ marginRight: 8 }}
+                />
+                <Button
+                  title={t('Delete ({n})', { n: selected.length })}
+                  variant="outline"
+                  disabled={!selected.length}
+                  onPress={() => {
+                    tap();
+                    removeFromCart(selected.map((c) => c.key));
+                    setEditing(false);
+                  }}
+                  style={{ minWidth: 110 }}
+                />
+              </>
             ) : (
               <>
                 <View style={{ alignItems: 'flex-end', marginRight: 10 }}>

@@ -819,4 +819,12 @@ export const fil: Record<string, string> = {
   'Add or edit addresses': 'Magdagdag o mag-edit ng address',
   'Change delivery address': 'Palitan ang delivery address',
   'Address saved': 'Na-save ang address',
+
+  // Cart → Likes, Likes filters
+  'Move to Likes': 'Ilipat sa Likes',
+  'Moved {n} to My Likes': 'Nailipat ang {n} sa My Likes',
+  'Low stock': 'Paubos na',
+  'Sold out': 'Ubos na',
+  'Nothing here right now': 'Wala pa rito ngayon',
+  'Check back later; prices and stock change every day.': 'Bumalik mamaya; nagbabago ang presyo at stock araw-araw.',
 };

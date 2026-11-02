@@ -151,6 +151,8 @@ type State = {
   toggleSelected: (key: string) => void;
   setSelected: (keys: string[], selected: boolean) => void;
   removeFromCart: (keys: string[]) => void;
+  /** Take lines out of the cart and keep their products in My Likes. Returns how many products were newly liked. */
+  moveToLikes: (keys: string[]) => number;
   toggleLike: (productId: string) => void;
   claimVoucher: (id: string) => void;
   claimShopVoucher: (shopId: string) => void;
@@ -277,6 +279,14 @@ export const useShop = create<State>()(
         set((s) => ({ cart: s.cart.map((c) => (keys.includes(c.key) ? { ...c, selected } : c)) })),
 
       removeFromCart: (keys) => set((s) => ({ cart: s.cart.filter((c) => !keys.includes(c.key)) })),
+
+      moveToLikes: (keys) => {
+        const s = get();
+        const ids = [...new Set(s.cart.filter((c) => keys.includes(c.key)).map((c) => c.productId))];
+        const fresh = ids.filter((id) => !s.likes.includes(id));
+        set({ cart: s.cart.filter((c) => !keys.includes(c.key)), likes: [...fresh, ...s.likes] });
+        return fresh.length;
+      },
 
       toggleLike: (id) =>
         set((s) => ({ likes: s.likes.includes(id) ? s.likes.filter((x) => x !== id) : [id, ...s.likes] })),
