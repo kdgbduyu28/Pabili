@@ -73,6 +73,8 @@ function ProductDetail({ p }: { p: Product }) {
   const shop = getShop(p.shopId);
   const flash = activeFlash(p.id, now);
   const liked = useShop((s) => s.likes.includes(p.id));
+  const compareCount = useShop((s) => s.compare.length);
+  const comparing = useShop((s) => s.compare.includes(p.id));
   const toggleLike = useShop((s) => s.toggleLike);
   const [imgIndex, setImgIndex] = useState(0);
   const [mode, setMode] = useState<Mode | null>(null);
@@ -239,6 +241,23 @@ function ProductDetail({ p }: { p: Product }) {
             }}
           >
             <Ionicons name={liked ? 'heart' : 'heart-outline'} size={24} color={liked ? C.primary : C.muted} />
+          </Pressable>
+          <Pressable
+            hitSlop={10}
+            style={{ marginLeft: 8 }}
+            accessibilityLabel={comparing ? t('Remove from compare') : t('Add to compare')}
+            onPress={() => {
+              const r = useShop.getState().toggleCompare(p.id);
+              if (r === 'full') {
+                warn();
+                toast('You can compare up to 3 products. Remove one first.', 'git-compare');
+                return;
+              }
+              tap();
+              if (r === 'added') toast(t('Added to Compare ({n}/3)', { n: compareCount + 1 }), 'git-compare');
+            }}
+          >
+            <Ionicons name={comparing ? 'git-compare' : 'git-compare-outline'} size={24} color={comparing ? C.primary : C.muted} />
           </Pressable>
         </View>
       </View>
@@ -472,6 +491,14 @@ function ProductDetail({ p }: { p: Product }) {
             <Ionicons name="arrow-back" size={22} color="#fff" />
           </Pressable>
           <View style={{ flex: 1 }} />
+          {compareCount > 0 && (
+            <Pressable onPress={() => router.push('/compare')} style={styles.roundBtn} accessibilityLabel={t('Compare ({n}/{max})', { n: compareCount, max: 3 })}>
+              <Ionicons name="git-compare" size={20} color="#fff" />
+              <View style={styles.compareBadge}>
+                <Text style={styles.compareBadgeText}>{compareCount}</Text>
+              </View>
+            </Pressable>
+          )}
           <Pressable onPress={() => router.push('/search')} style={styles.roundBtn} accessibilityLabel={t("Search")}>
             <Ionicons name="search" size={20} color="#fff" />
           </Pressable>
@@ -650,6 +677,20 @@ const styles = themed(() => ({
   reviewAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.faint, alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', top: 0, left: 0, right: 0 },
   topBarRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
+  compareBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: C.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#fff',
+  },
+  compareBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
   roundBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.32)', alignItems: 'center', justifyContent: 'center' },
   bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   barBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: C.shipBg },

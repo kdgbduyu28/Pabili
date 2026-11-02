@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { variantLabel } from '../data/catalog';
 import type { Lang } from '../i18n';
 import { CheckoutSummary, Line } from '../lib/checkout';
+import { COMPARE_MAX } from '../lib/compare';
 import { todayKey } from '../lib/format';
 
 export type CartItem = Line & { selected: boolean; addedAt: number };
@@ -131,6 +132,8 @@ type State = {
   resisted: Resisted[];
   settings: Settings;
   feedLikes: string[];
+  /** Products picked for side-by-side comparison, oldest first. */
+  compare: string[];
   stats: Record<string, number>;
   // Not persisted: what the checkout screen is about to buy.
   draft: { lines: Line[]; fromCart: boolean; slash?: boolean; group?: boolean } | null;
@@ -178,6 +181,8 @@ type State = {
   setSettings: (s: Partial<Settings>) => void;
   toggleFeedLike: (clipId: string) => boolean;
   bumpStat: (name: string, n?: number) => void;
+  toggleCompare: (productId: string) => 'added' | 'removed' | 'full';
+  clearCompare: () => void;
   resetAll: () => void;
 };
 
@@ -218,6 +223,7 @@ const initial = {
   resisted: [] as Resisted[],
   settings: { sound: true, coolOff: false, coolOffMins: 10, theme: 'system', notifications: true, lang: 'en' } as Settings,
   feedLikes: [] as string[],
+  compare: [] as string[],
   stats: {} as Record<string, number>,
   draft: null,
 };
@@ -466,6 +472,19 @@ export const useShop = create<State>()(
       },
 
       bumpStat: (name, n = 1) => set((s) => ({ stats: { ...s.stats, [name]: (s.stats[name] ?? 0) + n } })),
+
+      toggleCompare: (id) => {
+        const { compare } = get();
+        if (compare.includes(id)) {
+          set({ compare: compare.filter((x) => x !== id) });
+          return 'removed';
+        }
+        if (compare.length >= COMPARE_MAX) return 'full';
+        set({ compare: [...compare, id] });
+        return 'added';
+      },
+
+      clearCompare: () => set({ compare: [] }),
 
       resetAll: () => set({ ...initial }),
     }),

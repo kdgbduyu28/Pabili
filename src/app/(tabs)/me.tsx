@@ -41,6 +41,7 @@ export default function Me() {
   const checkins = useShop((s) => s.checkins);
   const address = useShop((s) => s.address);
   const likes = useShop((s) => s.likes.length);
+  const compareCount = useShop((s) => s.compare.length);
   const claimed = useShop((s) => s.claimed.length);
 
   const kept = keptInWallet(orders);
@@ -219,6 +220,7 @@ export default function Me() {
           <Row icon="stats-chart-outline" title={t("My Pabili Wrapped")} value={t("This month's recap")} onPress={() => router.push('/wrapped')} />
           <Row icon="bag-handle-outline" title={t("My Haul")} value={t("Everything you've unboxed")} onPress={() => router.push('/haul')} />
           <Row icon="storefront-outline" title={t("Followed Shops")} value={followed ? `${followed}` : undefined} onPress={() => router.push('/following')} />
+          <Row icon="git-compare-outline" title={t("Compare Products")} value={compareCount ? `${compareCount}/3` : undefined} onPress={() => router.push('/compare')} />
           <Row icon="heart-outline" title={t("My Likes")} value={likes ? `${likes}` : undefined} onPress={() => router.push('/likes')} />
           <Row icon="chatbubbles-outline" title={t("My Chats")} onPress={() => router.push('/chats')} />
           <Row icon="ticket-outline" title={t("My Vouchers")} value={claimed ? t('{n} claimed', { n: claimed }) : undefined} onPress={() => router.push('/vouchers')} />
