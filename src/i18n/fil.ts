@@ -801,4 +801,22 @@ export const fil: Record<string, string> = {
   Yes: 'Oo',
   No: 'Hindi',
   '{a}–{b} days': '{a}–{b} araw',
+
+  // Address book
+  'My Addresses': 'Mga Address Ko',
+  Address: 'Address',
+  'Add a new address': 'Magdagdag ng bagong address',
+  'Edit Address': 'I-edit ang Address',
+  'New Address': 'Bagong Address',
+  'Label as': 'Markahan bilang',
+  Work: 'Trabaho',
+  Other: 'Iba pa',
+  'Set as default address': 'Gawing default na address',
+  'Delete Address': 'Burahin ang Address',
+  'Address deleted': 'Nabura ang address',
+  Default: 'Default',
+  'Select Address': 'Pumili ng Address',
+  'Add or edit addresses': 'Magdagdag o mag-edit ng address',
+  'Change delivery address': 'Palitan ang delivery address',
+  'Address saved': 'Na-save ang address',
 };

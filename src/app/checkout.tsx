@@ -5,10 +5,12 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AddressCard } from '../components/AddressCard';
 import { Price, ShopTag } from '../components/bits';
 import { Coin, IconName } from '../components/Icon';
 import { Header, Wrap } from '../components/Page';
 import { ProductImage } from '../components/ProductImage';
+import { Sheet } from '../components/Sheet';
 import { variantLabel } from '../data/catalog';
 import { VOUCHERS, Voucher } from '../data/promos';
 import { EXPRESS_FEE, computeCheckout, deliveryDays, voucherEligible } from '../lib/checkout';
@@ -16,7 +18,7 @@ import { deliveryWindow, peso } from '../lib/format';
 import { success, tap } from '../lib/haptics';
 import { WRAPS } from '../data/extras';
 import { play } from '../lib/sound';
-import { Gift, useShop } from '../store/useShop';
+import { Gift, addressBook, defaultAddress, plainAddress, useShop } from '../store/useShop';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -30,6 +32,14 @@ export default function Checkout() {
   const insets = useSafeAreaInsets();
   const draft = useShop((s) => s.draft);
   const address = useShop((s) => s.address);
+  const addresses = useShop((s) => s.addresses);
+  const defaultAddressId = useShop((s) => s.defaultAddressId);
+  const book = addressBook({ address, addresses, defaultAddressId });
+  const def = defaultAddress({ address, addresses, defaultAddressId });
+  // Picking another address here only changes where this order goes, like Shopee.
+  const [shipToId, setShipToId] = useState<string | null>(null);
+  const [addrOpen, setAddrOpen] = useState(false);
+  const shipTo = book.find((a) => a.id === shipToId) ?? def;
   const coins = useShop((s) => s.coins);
   const claimed = useShop((s) => s.claimed);
   const shopVouchers = useShop((s) => s.shopVouchers);
@@ -66,6 +76,7 @@ export default function Checkout() {
       const order = useShop.getState().placeOrder(sum, {
         payment: PAYMENTS.find((p) => p.id === payment)!.name,
         messages,
+        address: plainAddress(shipTo),
         gift: gifting ? { ...gift, to: gift.to.trim() || t('Someone special'), message: gift.message.trim() } : undefined,
       });
       if (gifting) useShop.getState().bumpStat('gifts');
@@ -88,14 +99,14 @@ export default function Checkout() {
               </Text>
             </LinearGradient>
           )}
-          <Pressable style={styles.address} onPress={() => router.push('/address')}>
+          <Pressable style={styles.address} onPress={() => setAddrOpen(true)} accessibilityLabel={t('Change delivery address')}>
             <Ionicons name="location-outline" size={20} color={C.primary} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ color: C.text, fontSize: 14 }}>
-                <Text style={{ fontWeight: '600' }}>{address.name}</Text> <Text style={{ color: C.muted }}>{address.phone}</Text>
+                <Text style={{ fontWeight: '600' }}>{shipTo.name}</Text> <Text style={{ color: C.muted }}>{shipTo.phone}</Text>
               </Text>
-              <Text style={styles.small}>{address.line1}</Text>
-              <Text style={styles.small}>{address.city}</Text>
+              <Text style={styles.small}>{shipTo.line1}</Text>
+              <Text style={styles.small}>{shipTo.city}</Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color={C.faint} />
           </Pressable>
@@ -362,6 +373,43 @@ export default function Checkout() {
         </Wrap>
       </View>
 
+      <Sheet open={addrOpen} onClose={() => setAddrOpen(false)}>
+        <View style={styles.sheetHead}>
+          <Text style={styles.sheetTitle}>{t('Select Address')}</Text>
+          <Pressable onPress={() => setAddrOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
+            <Ionicons name="close" size={22} color={C.muted} />
+          </Pressable>
+        </View>
+        <ScrollView style={{ maxHeight: 420 }}>
+          {book.map((a) => {
+            const on = a.id === shipTo.id;
+            return (
+              <AddressCard
+                key={a.id}
+                address={a}
+                isDefault={a.id === def.id}
+                onPress={() => {
+                  tap();
+                  setShipToId(a.id);
+                  setAddrOpen(false);
+                }}
+                left={<Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.primary : C.faint} />}
+              />
+            );
+          })}
+        </ScrollView>
+        <Pressable
+          style={styles.manage}
+          onPress={() => {
+            setAddrOpen(false);
+            router.push('/address');
+          }}
+        >
+          <Ionicons name="add-circle-outline" size={18} color={C.primary} />
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('Add or edit addresses')}</Text>
+        </Pressable>
+      </Sheet>
+
       {placing && (
         <Animated.View entering={FadeIn} style={styles.processing}>
           <View style={styles.processingBox}>
@@ -405,6 +453,9 @@ function AirmailStripe() {
 
 
 const styles = themed(() => ({
+  sheetHead: { flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  sheetTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: C.text },
+  manage: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 14 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, padding: 14 },
   card: { backgroundColor: C.card, marginBottom: 8 },
   small: { fontSize: 12, color: C.muted },

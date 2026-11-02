@@ -11,6 +11,10 @@ export type CartItem = Line & { selected: boolean; addedAt: number };
 
 export type Address = { name: string; phone: string; line1: string; city: string };
 
+export type AddressLabel = 'Home' | 'Work' | 'Other';
+
+export type SavedAddress = Address & { id: string; label: AddressLabel };
+
 export type OrderShop = {
   shopId: string;
   shippingFee: number;
@@ -110,7 +114,11 @@ type State = {
   shopVouchers: string[];
   coins: number;
   checkins: string[];
+  /** The default shipping address. Mirrors the default entry of the address book. */
   address: Address;
+  /** Empty until the book is first edited; see addressBook(). */
+  addresses: SavedAddress[];
+  defaultAddressId: string | null;
   recent: string[];
   viewed: string[];
   reviews: Review[];
@@ -149,11 +157,13 @@ type State = {
   addCoins: (n: number) => void;
   checkIn: () => number;
   setAddress: (a: Address) => void;
+  saveAddress: (a: SavedAddress, makeDefault: boolean) => void;
+  removeAddress: (id: string) => void;
   addRecent: (q: string) => void;
   clearRecent: () => void;
   viewProduct: (id: string) => void;
   startCheckout: (lines: Line[], fromCart: boolean, kind?: { slash?: boolean; group?: boolean }) => void;
-  placeOrder: (s: CheckoutSummary, extra: { payment: string; messages: Record<string, string>; gift?: Gift }) => Order;
+  placeOrder: (s: CheckoutSummary, extra: { payment: string; messages: Record<string, string>; gift?: Gift; address?: Address }) => Order;
   receiveOrder: (id: string) => void;
   cancelOrder: (id: string) => void;
   returnOrder: (id: string, reason: string) => void;
@@ -203,6 +213,8 @@ const initial = {
   coins: 50,
   checkins: [] as string[],
   address: DEFAULT_ADDRESS,
+  addresses: [] as SavedAddress[],
+  defaultAddressId: null as string | null,
   recent: [] as string[],
   viewed: [] as string[],
   reviews: [] as Review[],
@@ -287,6 +299,19 @@ export const useShop = create<State>()(
 
       setAddress: (address) => set({ address }),
 
+      saveAddress: (a, makeDefault) =>
+        set((s) => {
+          const book = addressBook(s);
+          const addresses = book.some((x) => x.id === a.id) ? book.map((x) => (x.id === a.id ? a : x)) : [...book, a];
+          const isDefault = makeDefault || defaultAddress(s).id === a.id;
+          return isDefault
+            ? { addresses, defaultAddressId: a.id, address: plainAddress(a) }
+            : { addresses, defaultAddressId: defaultAddress(s).id };
+        }),
+
+      removeAddress: (id) =>
+        set((s) => (defaultAddress(s).id === id ? s : { addresses: addressBook(s).filter((x) => x.id !== id) })),
+
       addRecent: (q) =>
         set((s) => {
           const t = q.trim();
@@ -300,7 +325,7 @@ export const useShop = create<State>()(
 
       startCheckout: (lines, fromCart, kind = {}) => set({ draft: { lines, fromCart, ...kind } }),
 
-      placeOrder: (sum, { payment, messages, gift }) => {
+      placeOrder: (sum, { payment, messages, gift, address }) => {
         const s = get();
         const order: Order = {
           id: `PB${Date.now().toString(36).toUpperCase()}`,
@@ -325,7 +350,7 @@ export const useShop = create<State>()(
           total: sum.total,
           saved: sum.saved,
           payment,
-          address: s.address,
+          address: address ?? s.address,
           slash: s.draft?.slash,
           group: s.draft?.group,
           gift,
@@ -508,6 +533,22 @@ export function streak(checkins: string[]): number {
     d.setDate(d.getDate() - 1);
   }
   return n;
+}
+
+type Book = { address: Address; addresses: SavedAddress[]; defaultAddressId: string | null };
+
+/** Saved addresses. Before the book is first edited, it holds just the single address older versions kept. */
+export function addressBook(s: Book): SavedAddress[] {
+  return s.addresses.length ? s.addresses : [{ id: 'home', label: 'Home', ...s.address }];
+}
+
+export function defaultAddress(s: Book): SavedAddress {
+  const book = addressBook(s);
+  return book.find((x) => x.id === s.defaultAddressId) ?? book[0];
+}
+
+export function plainAddress({ name, phone, line1, city }: Address): Address {
+  return { name, phone, line1, city };
 }
 
 export const cartCount = (s: State) => s.cart.length;

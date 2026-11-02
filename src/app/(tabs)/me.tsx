@@ -224,7 +224,7 @@ export default function Me() {
           <Row icon="heart-outline" title={t("My Likes")} value={likes ? `${likes}` : undefined} onPress={() => router.push('/likes')} />
           <Row icon="chatbubbles-outline" title={t("My Chats")} onPress={() => router.push('/chats')} />
           <Row icon="ticket-outline" title={t("My Vouchers")} value={claimed ? t('{n} claimed', { n: claimed }) : undefined} onPress={() => router.push('/vouchers')} />
-          <Row icon="location-outline" title={t("My Address")} value={address.city} onPress={() => router.push('/address')} />
+          <Row icon="location-outline" title={t("My Addresses")} value={address.city} onPress={() => router.push('/address')} />
         </View>
         <View style={styles.card}>
           <Row
