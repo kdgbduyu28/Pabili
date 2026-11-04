@@ -131,6 +131,8 @@ type State = {
   goal: Goal | null;
   followed: string[];
   restockAlerts: string[];
+  /** Target prices by product id: notify when the price reaches it. */
+  priceAlerts: Record<string, number>;
   group: GroupBuy | null;
   farm: Farm;
   questions: Record<string, Question[]>;
@@ -182,6 +184,7 @@ type State = {
   spendCoins: (n: number) => boolean;
   toggleFollow: (shopId: string) => boolean;
   toggleRestock: (productId: string) => boolean;
+  setPriceAlert: (productId: string, target: number | null) => void;
   startGroup: (g: GroupBuy) => void;
   addGroupMembers: (members: { name: string; at: number }[]) => void;
   setFarm: (f: Farm) => void;
@@ -229,6 +232,7 @@ const initial = {
   goal: null as Goal | null,
   followed: [] as string[],
   restockAlerts: [] as string[],
+  priceAlerts: {} as Record<string, number>,
   group: null as GroupBuy | null,
   farm: { plant: 0, points: 0, water: { day: '', used: 0 }, harvests: 0 } as Farm,
   questions: {} as Record<string, Question[]>,
@@ -462,6 +466,12 @@ export const useShop = create<State>()(
         set((s) => ({ restockAlerts: on ? [...s.restockAlerts, productId] : s.restockAlerts.filter((x) => x !== productId) }));
         return on;
       },
+
+      setPriceAlert: (productId, target) =>
+        set((s) => {
+          const { [productId]: _old, ...rest } = s.priceAlerts;
+          return { priceAlerts: target === null ? rest : { ...rest, [productId]: target } };
+        }),
 
       startGroup: (group) => set({ group }),
 

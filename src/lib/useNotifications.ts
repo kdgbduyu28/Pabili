@@ -13,11 +13,12 @@ export function useNotifications(intervalMs = 5000) {
   const slash = useShop((s) => s.slash);
   const notifSeenAt = useShop((s) => s.notifSeenAt);
   const restockAlerts = useShop((s) => s.restockAlerts);
+  const priceAlerts = useShop((s) => s.priceAlerts);
   const group = useShop((s) => s.group);
   const farm = useShop((s) => s.farm);
   const list = useMemo(
-    () => buildNotifications({ orders, cart, likes, checkins, reviews, slash, restockAlerts, group, farm }, now),
-    [orders, cart, likes, checkins, reviews, slash, restockAlerts, group, farm, now],
+    () => buildNotifications({ orders, cart, likes, checkins, reviews, slash, restockAlerts, priceAlerts, group, farm }, now),
+    [orders, cart, likes, checkins, reviews, slash, restockAlerts, priceAlerts, group, farm, now],
   );
   return { list, unread: list.filter((n) => n.at > notifSeenAt).length, seenAt: notifSeenAt };
 }

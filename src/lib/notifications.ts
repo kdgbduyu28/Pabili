@@ -6,6 +6,7 @@ import { C } from '../theme';
 import type { IconName } from '../components/Icon';
 import { peso, todayKey } from './format';
 import { timeline } from './orders';
+import { hitSince } from './priceAlerts';
 import { t } from '../i18n';
 
 export type NotifKind = 'order' | 'deal' | 'coins';
@@ -30,6 +31,7 @@ type Input = {
   reviews: Review[];
   slash: Slash | null;
   restockAlerts: string[];
+  priceAlerts: Record<string, number>;
   group: GroupBuy | null;
   farm: Farm;
 };
@@ -200,6 +202,23 @@ export function buildNotifications(s: Input, now: number): Notif[] {
       tint: C.success,
       title: t('Back in stock!'),
       body: `${p.name} is available again. Grab it before it sells out.`,
+      at,
+      href: `/product/${id}`,
+      product: p,
+    });
+  }
+
+  for (const [id, target] of Object.entries(s.priceAlerts)) {
+    const p = getProduct(id);
+    const at = p ? hitSince(p, target, now) : null;
+    if (!p || at === null) continue;
+    out.push({
+      id: `price:${id}:${target}:${at}`,
+      kind: 'deal',
+      icon: 'trending-down',
+      tint: C.success,
+      title: t('Price alert: {name}', { name: p.name }),
+      body: t('Now {price}, at or under your target of {target}.', { price: peso(unitPrice(p, {}, now).price), target: peso(target) }),
       at,
       href: `/product/${id}`,
       product: p,

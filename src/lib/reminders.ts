@@ -2,6 +2,7 @@ import { getProduct } from '../data/catalog';
 import { restockAt } from '../data/extras';
 import type { GroupBuy, Order, Slash } from '../store/useShop';
 import { peso } from './format';
+import { nextHitAt } from './priceAlerts';
 import { deliveredAt } from './orders';
 import { t } from '../i18n';
 
@@ -9,7 +10,7 @@ export type Planned =
   | { id: string; title: string; body: string; href: string; at: number }
   | { id: string; title: string; body: string; href: string; daily: { hour: number; minute: number } };
 
-type Input = { orders: Order[]; restockAlerts: string[]; group: GroupBuy | null; slash: Slash | null };
+type Input = { orders: Order[]; restockAlerts: string[]; priceAlerts?: Record<string, number>; group: GroupBuy | null; slash: Slash | null };
 
 export const DAILY_ID = 'daily-coins';
 
@@ -26,6 +27,12 @@ export function plan(s: Input, now: number): Planned[] {
     const at = p ? restockAt(p, now) : null;
     if (!p || at === null || at <= now) continue;
     out.push({ id: `restock:${pid}`, title: t('Back in stock: {name}', { name: p.name }), body: t('Grab it before it sells out again.'), href: `/product/${pid}`, at });
+  }
+  for (const [pid, target] of Object.entries(s.priceAlerts ?? {})) {
+    const p = getProduct(pid);
+    const at = p ? nextHitAt(p, target, now) : null;
+    if (!p || at === null) continue;
+    out.push({ id: `price:${pid}:${target}`, title: t('Price alert: {name}', { name: p.name }), body: t('Now {price} or less, your target price.', { price: peso(target) }), href: `/product/${pid}`, at });
   }
   const g = s.group;
   if (g && !g.claimedAt && g.members.length >= g.size) {

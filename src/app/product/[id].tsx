@@ -28,6 +28,7 @@ import {
 } from '../../data/catalog';
 import { botReply } from '../../data/chatbot';
 import { isPreorder, priceHistory, qaFor, restockAt, soldOut } from '../../data/extras';
+import { suggestedTargets } from '../../lib/priceAlerts';
 import { MEGA_EXTRA_PCT, SLOT_MS, activeFlash, bundleFor, flashProgress, shopVoucher, slotStart, unitPrice } from '../../data/promos';
 import { baseShipping, deliveryDays } from '../../lib/checkout';
 import { compact, deliveryWindow, peso, shortDate, soldLabel } from '../../lib/format';
@@ -102,6 +103,23 @@ function ProductDetail({ p }: { p: Product }) {
   const history = priceHistory(p, now);
   const histLow = history.reduce((m, h) => (h.price < m.price ? h : m), history[0]);
   const lowestToday = history[history.length - 1].price <= histLow.price;
+  const priceTarget = useShop((s) => s.priceAlerts[p.id]);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [customTarget, setCustomTarget] = useState('');
+  const targets = suggestedTargets(today.price, histLow.price);
+
+  const saveAlert = (target: number) => {
+    if (!(target > 0) || target >= today.price) {
+      warn();
+      toast(t('Pick a price below today\'s {price}.', { price: peso(today.price) }), 'trending-down');
+      return;
+    }
+    useShop.getState().setPriceAlert(p.id, Math.round(target));
+    success();
+    setAlertOpen(false);
+    setCustomTarget('');
+    toast(t("We'll tell you when it hits {price}", { price: peso(Math.round(target)) }), 'notifications');
+  };
 
   const ask = () => {
     const q = question.trim();
@@ -402,6 +420,13 @@ function ProductDetail({ p }: { p: Product }) {
                 </Text>
               )}
               <PriceChart points={history} />
+              <Pressable style={styles.alertRow} onPress={() => setAlertOpen(true)}>
+                <Ionicons name={priceTarget ? 'notifications' : 'notifications-outline'} size={18} color={C.primary} />
+                <Text style={[styles.small, { flex: 1, color: C.text }]}>
+                  {priceTarget ? t('Price alert at {price} or less', { price: peso(priceTarget) }) : t('Set a price alert')}
+                </Text>
+                <Text style={[styles.small, { color: C.primary, fontWeight: '600' }]}>{priceTarget ? t('Change') : t('Set')}</Text>
+              </Pressable>
             </View>
           </View>
 
@@ -625,6 +650,54 @@ function ProductDetail({ p }: { p: Product }) {
           </View>
         )}
       </Sheet>
+
+      <Sheet open={alertOpen} onClose={() => setAlertOpen(false)}>
+        <View style={styles.alertHead}>
+          <Text style={styles.alertTitle}>{t('Price Alert')}</Text>
+          <Pressable onPress={() => setAlertOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
+            <Ionicons name="close" size={22} color={C.muted} />
+          </Pressable>
+        </View>
+        <View style={{ paddingHorizontal: 14, gap: 12, paddingBottom: 8 }}>
+          <Text style={styles.small}>
+            {t("Today's price is {price}. We'll notify you when it drops to your target.", { price: peso(today.price) })}
+          </Text>
+          <View style={styles.options}>
+            {targets.map((x) => (
+              <Pressable key={x} onPress={() => saveAlert(x)} style={[styles.option, priceTarget === x && styles.optionOn]}>
+                <Text style={[styles.optionText, priceTarget === x && { color: C.primary }]}>
+                  {peso(x)}
+                  {x === histLow.price ? ` · ${t('30-day low')}` : ''}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={[styles.askRow, { paddingHorizontal: 0 }]}>
+            <TextInput
+              value={customTarget}
+              onChangeText={(v) => setCustomTarget(v.replace(/[^0-9]/g, ''))}
+              onSubmitEditing={() => saveAlert(Number(customTarget))}
+              placeholder={t('Or type your own price')}
+              placeholderTextColor={C.faint}
+              keyboardType="number-pad"
+              returnKeyType="done"
+              style={styles.askInput}
+            />
+            <Button title={t('Save')} small onPress={() => saveAlert(Number(customTarget))} />
+          </View>
+          {priceTarget !== undefined && (
+            <Button
+              title={t('Remove price alert')}
+              variant="outline"
+              onPress={() => {
+                tap();
+                useShop.getState().setPriceAlert(p.id, null);
+                setAlertOpen(false);
+              }}
+            />
+          )}
+        </View>
+      </Sheet>
     </View>
   );
 }
@@ -677,6 +750,9 @@ const styles = themed(() => ({
   reviewAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.faint, alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', top: 0, left: 0, right: 0 },
   topBarRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
+  alertRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  alertHead: { flexDirection: 'row', alignItems: 'center', padding: 14 },
+  alertTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: C.text },
   compareBadge: {
     position: 'absolute',
     top: -2,

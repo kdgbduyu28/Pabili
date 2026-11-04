@@ -827,4 +827,20 @@ export const fil: Record<string, string> = {
   'Sold out': 'Ubos na',
   'Nothing here right now': 'Wala pa rito ngayon',
   'Check back later; prices and stock change every day.': 'Bumalik mamaya; nagbabago ang presyo at stock araw-araw.',
+
+  // Price alerts
+  "Set a price alert": "Mag-set ng price alert",
+  "Price alert at {price} or less": "Price alert sa {price} o mas mura",
+  Change: "Palitan",
+  Set: "I-set",
+  "Price Alert": "Price Alert",
+  "Today's price is {price}. We'll notify you when it drops to your target.": "{price} ang presyo ngayon. Aabisuhan ka namin kapag bumaba ito sa target mo.",
+  "30-day low": "pinakamura sa 30 araw",
+  "Or type your own price": "O i-type ang sarili mong presyo",
+  "Remove price alert": "Alisin ang price alert",
+  "Pick a price below today's {price}.": "Pumili ng presyong mas mababa sa {price} ngayon.",
+  "We'll tell you when it hits {price}": "Sasabihan ka namin kapag umabot sa {price}",
+  "Price alert: {name}": "Price alert: {name}",
+  "Now {price} or less, your target price.": "{price} o mas mura na, ang target mong presyo.",
+  "Now {price}, at or under your target of {target}.": "{price} na ngayon, pasok sa target mong {target}.",
 };
