@@ -1,31 +1,76 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, EmptyState, Price, ShopTag } from '../components/bits';
 import { Header, Wrap } from '../components/Page';
 import { ProductImage } from '../components/ProductImage';
 import { getProduct, getShop, variantLabel } from '../data/catalog';
 import { useNow } from '../lib/hooks';
 import { ORDER_TABS, OrderTab, STATUS_LABEL, orderStatus, orderTab } from '../lib/orders';
-import { useShop } from '../store/useShop';
+import { Order, useShop } from '../store/useShop';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
+
+/** Matches the order ID, any item's name, or any shop's name. */
+function matches(o: Order, q: string): boolean {
+  const needle = q.trim().toLowerCase();
+  if (!needle) return true;
+  return (
+    o.id.toLowerCase().includes(needle) ||
+    o.shops.some((sh) => getShop(sh.shopId).name.toLowerCase().includes(needle) || sh.items.some((l) => l.label.toLowerCase().includes(needle)))
+  );
+}
 
 export default function Orders() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<OrderTab>(ORDER_TABS.some((t) => t.id === params.tab) ? (params.tab as OrderTab) : 'to_ship');
   const orders = useShop((s) => s.orders);
   const now = useNow(2000);
-  const list = orders.filter((o) => orderTab(orderStatus(o, now)) === tab);
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  // A search looks through every tab, like Shopee's order search.
+  const list = query.trim() ? orders.filter((o) => matches(o, query)) : orders.filter((o) => orderTab(orderStatus(o, now)) === tab);
   const reviews = useShop((s) => s.reviews);
   const hasUnrated = (o: (typeof orders)[number]) =>
     o.shops.some((sh) => sh.items.some((l) => !reviews.some((r) => r.key === `${o.id}|${l.key}`)));
 
   return (
     <View style={{ flex: 1 }}>
-      <Header title={t("My Purchases")} cart />
+      <Header
+        title={t("My Purchases")}
+        cart
+        right={
+          <Pressable
+            hitSlop={8}
+            accessibilityLabel={t('Search orders')}
+            onPress={() => {
+              setSearching((x) => !x);
+              setQuery('');
+            }}
+          >
+            <Ionicons name={searching ? 'close' : 'search'} size={22} color={C.primary} />
+          </Pressable>
+        }
+      />
+      {searching && (
+        <View style={{ backgroundColor: C.card }}>
+          <Wrap style={styles.searchRow}>
+            <Ionicons name="search" size={16} color={C.faint} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              autoFocus
+              placeholder={t('Product, shop or order ID')}
+              placeholderTextColor={C.faint}
+              returnKeyType="search"
+              style={styles.searchInput}
+            />
+          </Wrap>
+        </View>
+      )}
       <View style={{ backgroundColor: C.card }}>
-        <Wrap style={styles.tabs}>
+        <Wrap style={[styles.tabs, !!query.trim() && { opacity: 0.4 }]}>
           {ORDER_TABS.map((opt) => (
             <Pressable key={opt.id} style={[styles.tab, tab === opt.id && styles.tabOn]} onPress={() => setTab(opt.id)}>
               <Text style={[styles.tabText, tab === opt.id && { color: C.primary, fontWeight: '600' }]}>{t(opt.label)}</Text>
@@ -35,7 +80,9 @@ export default function Orders() {
       </View>
       <ScrollView>
         <Wrap>
-          {list.length === 0 ? (
+          {list.length === 0 && query.trim() ? (
+            <EmptyState icon="search-outline" title={t('No matching orders')} subtitle={t('Try a product name, a shop or an order ID.')} />
+          ) : list.length === 0 ? (
             <EmptyState
               icon="receipt-outline"
               title={t("No orders yet")}
@@ -98,6 +145,8 @@ export default function Orders() {
 
 const styles = themed(() => ({
   tabs: { flexDirection: 'row' },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, marginVertical: 8, paddingHorizontal: 12, borderRadius: R.pill, backgroundColor: C.surface },
+  searchInput: { flex: 1, height: 36, fontSize: 14, color: C.text },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2, borderColor: 'transparent' },
   tabOn: { borderColor: C.primary },
   tabText: { fontSize: 13, color: C.text },

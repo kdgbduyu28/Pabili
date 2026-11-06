@@ -872,4 +872,10 @@ export const fil: Record<string, string> = {
   "Everything you have \"bought\" before, at today's prices.": "Lahat ng \"nabili\" mo na dati, sa presyo ngayon.",
   "Nothing to buy again yet": "Wala pang mabibili ulit",
   "Products from your orders will show up here.": "Lalabas dito ang mga produkto mula sa mga order mo.",
+
+  // Order search
+  "Search orders": "Maghanap ng order",
+  "Product, shop or order ID": "Produkto, shop o order ID",
+  "No matching orders": "Walang tugmang order",
+  "Try a product name, a shop or an order ID.": "Subukan ang pangalan ng produkto, shop o order ID.",
 };
