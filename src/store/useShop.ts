@@ -168,6 +168,7 @@ type State = {
   addRecent: (q: string) => void;
   clearRecent: () => void;
   viewProduct: (id: string) => void;
+  clearViewed: () => void;
   startCheckout: (lines: Line[], fromCart: boolean, kind?: { slash?: boolean; group?: boolean }) => void;
   placeOrder: (s: CheckoutSummary, extra: { payment: string; messages: Record<string, string>; gift?: Gift; address?: Address }) => Order;
   receiveOrder: (id: string) => void;
@@ -339,7 +340,9 @@ export const useShop = create<State>()(
 
       clearRecent: () => set({ recent: [] }),
 
-      viewProduct: (id) => set((s) => ({ viewed: [id, ...s.viewed.filter((x) => x !== id)].slice(0, 20) })),
+      viewProduct: (id) => set((s) => ({ viewed: [id, ...s.viewed.filter((x) => x !== id)].slice(0, 50) })),
+
+      clearViewed: () => set({ viewed: [] }),
 
       startCheckout: (lines, fromCart, kind = {}) => set({ draft: { lines, fromCart, ...kind } }),
 

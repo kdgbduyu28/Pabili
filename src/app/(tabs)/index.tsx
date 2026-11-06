@@ -256,7 +256,7 @@ function RecentlyViewed() {
   if (products.length < 2) return null;
   return (
     <View style={styles.card}>
-      <SectionTitle title={t("RECENTLY VIEWED")} />
+      <SectionTitle title={t("RECENTLY VIEWED")} right={t('See all')} onPress={() => router.push('/recent')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 8, paddingBottom: 12 }}>
         {products.map((p) => (
           <ProductCard key={p.id} product={p} width={130} now={now} />

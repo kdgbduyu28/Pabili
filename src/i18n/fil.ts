@@ -860,4 +860,11 @@ export const fil: Record<string, string> = {
   "This order puts you {amount} over your {budget} monthly budget.": "Lalampas ka ng {amount} sa {budget} mong buwanang budget dahil sa order na ito.",
   "After this order you'll have used {pct}% of your monthly budget.": "Pagkatapos ng order na ito, nagamit mo na ang {pct}% ng buwanang budget mo.",
   "{amount} of your {budget} budget left after this order.": "{amount} pa ang matitira sa {budget} mong budget pagkatapos ng order na ito.",
+
+  // Recently viewed
+  "Recently Viewed": "Kamakailang Tiningnan",
+  "Browsing history cleared": "Nabura ang browsing history",
+  "Your last {n} viewed products, newest first. Kept on this device only.": "Ang huling {n} produktong tiningnan mo, pinakabago muna. Nasa device mo lang ito.",
+  "No browsing history": "Walang browsing history",
+  "Products you open will show up here.": "Lalabas dito ang mga produktong binuksan mo.",
 };
