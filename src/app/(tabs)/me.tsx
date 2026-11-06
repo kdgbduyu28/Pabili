@@ -17,6 +17,7 @@ import { ORDER_TABS, orderStatus, orderTab } from '../../lib/orders';
 import { CHECKIN_REWARDS, keptInWallet, streak, useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
 import { C, R, themed } from '../../theme';
+import { monthSpent } from '../../lib/budget';
 import { t } from '../../i18n';
 
 const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -42,6 +43,7 @@ export default function Me() {
   const address = useShop((s) => s.address);
   const likes = useShop((s) => s.likes.length);
   const compareCount = useShop((s) => s.compare.length);
+  const budget = useShop((s) => s.budget);
   const claimed = useShop((s) => s.claimed.length);
 
   const kept = keptInWallet(orders);
@@ -218,6 +220,7 @@ export default function Me() {
 
         <View style={styles.card}>
           <Row icon="stats-chart-outline" title={t("My Pabili Wrapped")} value={t("This month's recap")} onPress={() => router.push('/wrapped')} />
+          <Row icon="wallet-outline" title={t("Monthly Budget")} value={budget ? `${peso(monthSpent(orders))} / ${peso(budget)}` : t('Not set')} onPress={() => router.push('/budget')} />
           <Row icon="bag-handle-outline" title={t("My Haul")} value={t("Everything you've unboxed")} onPress={() => router.push('/haul')} />
           <Row icon="storefront-outline" title={t("Followed Shops")} value={followed ? `${followed}` : undefined} onPress={() => router.push('/following')} />
           <Row icon="git-compare-outline" title={t("Compare Products")} value={compareCount ? `${compareCount}/3` : undefined} onPress={() => router.push('/compare')} />

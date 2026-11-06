@@ -843,4 +843,21 @@ export const fil: Record<string, string> = {
   "Price alert: {name}": "Price alert: {name}",
   "Now {price} or less, your target price.": "{price} o mas mura na, ang target mong presyo.",
   "Now {price}, at or under your target of {target}.": "{price} na ngayon, pasok sa target mong {target}.",
+
+  // Monthly budget
+  "Monthly Budget": "Buwanang Budget",
+  "Not set": "Wala pa",
+  "Practice sticking to a budget with pretend money. Checkout warns you before an order goes over it. Nothing real is ever charged.": "Magsanay sumunod sa budget gamit ang kunwaring pera. Babalaan ka ng checkout bago lumampas ang isang order. Walang totoong sisingilin.",
+  "Spent in {month}": "Nagastos ngayong {month}",
+  "{amount} over budget": "Lampas ng {amount} sa budget",
+  "{amount} left this month": "{amount} pa ang natitira ngayong buwan",
+  "+{n} more orders": "+{n} pang order",
+  "Budget per month (₱)": "Budget kada buwan (₱)",
+  "Save Budget": "I-save ang Budget",
+  "Remove budget": "Alisin ang budget",
+  "Enter an amount": "Maglagay ng halaga",
+  "Budget saved": "Na-save ang budget",
+  "This order puts you {amount} over your {budget} monthly budget.": "Lalampas ka ng {amount} sa {budget} mong buwanang budget dahil sa order na ito.",
+  "After this order you'll have used {pct}% of your monthly budget.": "Pagkatapos ng order na ito, nagamit mo na ang {pct}% ng buwanang budget mo.",
+  "{amount} of your {budget} budget left after this order.": "{amount} pa ang matitira sa {budget} mong budget pagkatapos ng order na ito.",
 };

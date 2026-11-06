@@ -14,6 +14,7 @@ import { Sheet } from '../components/Sheet';
 import { variantLabel } from '../data/catalog';
 import { VOUCHERS, Voucher } from '../data/promos';
 import { EXPRESS_FEE, computeCheckout, deliveryDays, voucherEligible } from '../lib/checkout';
+import { checkBudget, monthSpent } from '../lib/budget';
 import { deliveryWindow, peso } from '../lib/format';
 import { success, tap } from '../lib/haptics';
 import { WRAPS } from '../data/extras';
@@ -41,6 +42,8 @@ export default function Checkout() {
   const [addrOpen, setAddrOpen] = useState(false);
   const shipTo = book.find((a) => a.id === shipToId) ?? def;
   const coins = useShop((s) => s.coins);
+  const budget = useShop((s) => s.budget);
+  const orders = useShop((s) => s.orders);
   const claimed = useShop((s) => s.claimed);
   const shopVouchers = useShop((s) => s.shopVouchers);
   const [express, setExpress] = useState<Record<string, boolean>>({});
@@ -99,6 +102,7 @@ export default function Checkout() {
               </Text>
             </LinearGradient>
           )}
+          {budget !== null && <BudgetNote budget={budget} spent={monthSpent(orders)} adding={sum.total} />}
           <Pressable style={styles.address} onPress={() => setAddrOpen(true)} accessibilityLabel={t('Change delivery address')}>
             <Ionicons name="location-outline" size={20} color={C.primary} />
             <View style={{ flex: 1, gap: 2 }}>
@@ -428,6 +432,26 @@ function bestVoucher(vs: Voucher[], subtotal: number): Voucher | undefined {
   return vs.filter((v) => voucherEligible(v, subtotal)).sort((a, b) => value(b) - value(a))[0];
 }
 
+function BudgetNote({ budget, spent, adding }: { budget: number; spent: number; adding: number }) {
+  const b = checkBudget(spent, budget, adding);
+  const tone = b.level === 'over' ? C.mall : b.level === 'near' ? C.coinText : C.muted;
+  return (
+    <Pressable
+      onPress={() => router.push('/budget')}
+      style={[styles.budget, b.level !== 'ok' && { backgroundColor: b.level === 'over' ? C.primarySoft : C.coinSoft }]}
+    >
+      <Ionicons name={b.level === 'ok' ? 'wallet-outline' : 'warning-outline'} size={18} color={tone} />
+      <Text style={[styles.small, { flex: 1, color: tone }]}>
+        {b.level === 'over'
+          ? t('This order puts you {amount} over your {budget} monthly budget.', { amount: peso(-b.left), budget: peso(budget) })
+          : b.level === 'near'
+            ? t("After this order you'll have used {pct}% of your monthly budget.", { pct: Math.round(b.pct * 100) })
+            : t('{amount} of your {budget} budget left after this order.', { amount: peso(b.left), budget: peso(budget) })}
+      </Text>
+    </Pressable>
+  );
+}
+
 function Line({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -453,6 +477,7 @@ function AirmailStripe() {
 
 
 const styles = themed(() => ({
+  budget: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.card, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 1 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   sheetTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: C.text },
   manage: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 14 },

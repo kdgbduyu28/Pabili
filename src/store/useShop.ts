@@ -129,6 +129,8 @@ type State = {
   slash: Slash | null;
   chats: Record<string, ChatMsg[]>;
   goal: Goal | null;
+  /** Monthly pretend spending cap, or null for none. */
+  budget: number | null;
   followed: string[];
   restockAlerts: string[];
   /** Target prices by product id: notify when the price reaches it. */
@@ -180,6 +182,7 @@ type State = {
   claimSlash: () => void;
   sendChat: (shopId: string, msg: ChatMsg) => void;
   setGoal: (g: Goal | null) => void;
+  setBudget: (amount: number | null) => void;
   markGoalReached: () => void;
   spendCoins: (n: number) => boolean;
   toggleFollow: (shopId: string) => boolean;
@@ -230,6 +233,7 @@ const initial = {
   slash: null as Slash | null,
   chats: {} as Record<string, ChatMsg[]>,
   goal: null as Goal | null,
+  budget: null as number | null,
   followed: [] as string[],
   restockAlerts: [] as string[],
   priceAlerts: {} as Record<string, number>,
@@ -446,6 +450,8 @@ export const useShop = create<State>()(
       sendChat: (shopId, msg) => set((s) => ({ chats: { ...s.chats, [shopId]: [...(s.chats[shopId] ?? []), msg] } })),
 
       setGoal: (goal) => set({ goal }),
+
+      setBudget: (budget) => set({ budget }),
 
       markGoalReached: () => set((s) => (s.goal && !s.goal.reachedAt ? { goal: { ...s.goal, reachedAt: Date.now() } } : s)),
 
