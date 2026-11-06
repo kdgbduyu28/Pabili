@@ -867,4 +867,9 @@ export const fil: Record<string, string> = {
   "Your last {n} viewed products, newest first. Kept on this device only.": "Ang huling {n} produktong tiningnan mo, pinakabago muna. Nasa device mo lang ito.",
   "No browsing history": "Walang browsing history",
   "Products you open will show up here.": "Lalabas dito ang mga produktong binuksan mo.",
+
+  // Buy again
+  "Everything you have \"bought\" before, at today's prices.": "Lahat ng \"nabili\" mo na dati, sa presyo ngayon.",
+  "Nothing to buy again yet": "Wala pang mabibili ulit",
+  "Products from your orders will show up here.": "Lalabas dito ang mga produkto mula sa mga order mo.",
 };

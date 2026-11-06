@@ -225,6 +225,7 @@ export default function Me() {
           <Row icon="bag-handle-outline" title={t("My Haul")} value={t("Everything you've unboxed")} onPress={() => router.push('/haul')} />
           <Row icon="storefront-outline" title={t("Followed Shops")} value={followed ? `${followed}` : undefined} onPress={() => router.push('/following')} />
           <Row icon="git-compare-outline" title={t("Compare Products")} value={compareCount ? `${compareCount}/3` : undefined} onPress={() => router.push('/compare')} />
+          <Row icon="repeat-outline" title={t("Buy Again")} onPress={() => router.push('/buy-again')} />
           <Row icon="time-outline" title={t("Recently Viewed")} value={viewed ? `${viewed}` : undefined} onPress={() => router.push('/recent')} />
           <Row icon="heart-outline" title={t("My Likes")} value={likes ? `${likes}` : undefined} onPress={() => router.push('/likes')} />
           <Row icon="chatbubbles-outline" title={t("My Chats")} onPress={() => router.push('/chats')} />
