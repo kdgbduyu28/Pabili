@@ -16,6 +16,8 @@ Pabili stays pretend: no real payments, nothing ships.
 - **Price alerts** (2026-11-05): set a target price under Price History. The next drop is known ahead (prices are seeded), so the phone notification is scheduled for it; hits also show in Alerts.
 - **Monthly budget** (2026-11-06): a pretend monthly spending cap from Me. Checkout shows what's left, warns from 80% and flags orders that would go over, without blocking them.
 - **Recently Viewed** page (2026-11-06): the last 50 products opened, with Clear, linked from Home and Me.
+- **Buy Again** page (2026-11-06): every product from past orders at today's prices, linked from Me.
+- **Order search** in My Purchases (2026-11-06): by product, shop or order ID, across all tabs.
 
 ## Next
 
@@ -32,4 +34,4 @@ Pabili stays pretend: no real payments, nothing ships.
 - Voice search with a real microphone. On web the flow was checked with a stand-in speech recognizer: the transcript fills the search box and runs the search.
 - Search by Photo on iPhone and Android. On web, picking an image shows "Items similar to your photo" results.
 - Notifications and everything else on a real iPhone and Android device.
-- Price alerts, monthly budget and Recently Viewed were written without a typecheck, tests or a run in the browser (2026-11-05/06). Run `npx tsc --noEmit`, `npm test` and a quick web pass before the next deploy.
+- Price alerts, monthly budget, Recently Viewed, Buy Again and order search were written without a typecheck, tests or a run in the browser (2026-11-05/06). Run `npx tsc --noEmit`, `npm test` and a quick web pass before the next deploy.
