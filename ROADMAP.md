@@ -9,7 +9,7 @@ Pabili stays pretend: no real payments, nothing ships.
 - **App icon, splash screen and store assets**, plus `eas.json` with development, preview (installable APK) and production profiles. Icon source lives in `design/*.svg`.
 - **Installable web app**: manifest, home-screen icons and theme color, so pabili.pages.dev can be added to a phone's home screen.
 - **Filipino / English** toggle in Settings. Text is translated with `t()` from `src/i18n`, keyed by the English wording; anything without a Filipino entry in `src/i18n/fil.ts` stays in English. Toasts, notifications, games, orders and labels with numbers were finished 2026-10-28; labels with one number ("5 coins") share an entry written with `{n}`.
-- **Tests** for the checkout math, the notification schedule and product comparison (`npm test`).
+- **Tests** for the checkout math, the notification schedule, product comparison, the monthly budget and price alert timing (`npm test`).
 - **Compare products** (2026-11-02): a compare toggle beside the heart on each product page, up to 3 at a time, and a Compare screen (also under Me) that marks the better value in each row and the overall best pick.
 - **Address book** (2026-11-02): several saved addresses labelled Home/Work/Other, one default, and a picker at checkout that changes where that one order goes.
 - **Move to Likes** from the cart's edit mode, and **My Likes filters**: Price drop, Low stock (under 100 left), Sold out.
@@ -34,4 +34,3 @@ Pabili stays pretend: no real payments, nothing ships.
 - Voice search with a real microphone. On web the flow was checked with a stand-in speech recognizer: the transcript fills the search box and runs the search.
 - Search by Photo on iPhone and Android. On web, picking an image shows "Items similar to your photo" results.
 - Notifications and everything else on a real iPhone and Android device.
-- Price alerts, monthly budget, Recently Viewed, Buy Again and order search were written without a typecheck, tests or a run in the browser (2026-11-05/06). Run `npx tsc --noEmit`, `npm test` and a quick web pass before the next deploy.
