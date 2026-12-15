@@ -75,7 +75,7 @@ export default function Shake() {
   return (
     <LinearGradient colors={['#0F766E', '#14B8A6', '#FB7A3C']} style={{ flex: 1, paddingTop: insets.top }}>
       <Wrap style={styles.top}>
-        <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+        <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </Pressable>
       </Wrap>
@@ -85,7 +85,7 @@ export default function Shake() {
           {left > 0 ? t(sensor ? 'Shake your phone to win coins or vouchers · {n} left today' : 'Tap the gift to win coins or vouchers · {n} left today', { n: left }) : t('No shakes left today. Come back tomorrow!')}
         </Text>
 
-        <Pressable onPress={shake} disabled={left === 0} style={{ marginTop: 40 }} accessibilityLabel={t("Shake")}>
+        <Pressable accessibilityRole="button" onPress={shake} disabled={left === 0} style={{ marginTop: 40 }} accessibilityLabel={t("Shake")}>
           <Animated.View style={[styles.gift, box, left === 0 && { opacity: 0.5 }]}>
             <Ionicons name="gift" size={120} color="#fff" />
           </Animated.View>

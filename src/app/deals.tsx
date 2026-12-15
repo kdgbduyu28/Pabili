@@ -31,7 +31,7 @@ export default function Deals() {
     <View style={{ flex: 1 }}>
       <LinearGradient colors={C.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingTop: insets.top }}>
         <Wrap style={styles.headRow}>
-          <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")} style={{ marginRight: 10 }}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")} style={{ marginRight: 10 }}>
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
           <Ionicons name="flash" size={22} color="#fff" />
@@ -46,6 +46,7 @@ export default function Deals() {
               const on = o === offset;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={o}
                   onPress={() => {
                     tap();
@@ -75,7 +76,7 @@ export default function Deals() {
             const pct = Math.round((1 - d.flashPrice / d.product.originalPrice) * 100);
             const remind = reminded.has(start);
             return (
-              <Pressable key={d.product.id} style={styles.row} onPress={() => router.push(`/product/${d.product.id}`)}>
+              <Pressable accessibilityRole="button" key={d.product.id} style={styles.row} onPress={() => router.push(`/product/${d.product.id}`)}>
                 <View>
                   <ProductImage emoji={d.product.emoji} gradient={d.product.gradient} size={110} radius={R.sm} />
                   <View style={styles.off}>
@@ -110,11 +111,12 @@ export default function Deals() {
                       </Text>
                     </View>
                     {live ? (
-                      <Pressable style={styles.buy} onPress={() => router.push(`/product/${d.product.id}`)}>
+                      <Pressable accessibilityRole="button" style={styles.buy} onPress={() => router.push(`/product/${d.product.id}`)}>
                         <Text style={styles.buyText}>{t("Buy Now")}</Text>
                       </Pressable>
                     ) : (
                       <Pressable
+                        accessibilityRole="button"
                         style={[styles.buy, remind ? styles.reminded : styles.remind]}
                         onPress={() => {
                           tap();

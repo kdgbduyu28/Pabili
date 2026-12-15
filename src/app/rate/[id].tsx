@@ -97,6 +97,9 @@ export default function Rate() {
                     <View style={styles.stars}>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={t('{n} stars', { n })}
+                          accessibilityState={{ selected: d.rating >= n }}
                           key={n}
                           hitSlop={4}
                           onPress={() => {
@@ -114,6 +117,7 @@ export default function Rate() {
                         const on = d.tags.includes(tag);
                         return (
                           <Pressable
+                            accessibilityRole="button"
                             key={tag}
                             onPress={() => {
                               tap();

@@ -70,7 +70,7 @@ export default function Budget() {
             {thisMonth.length > 0 && (
               <View style={{ marginTop: 8, gap: 6 }}>
                 {thisMonth.slice(0, 5).map((o) => (
-                  <Pressable key={o.id} onPress={() => router.push(`/order/${o.id}`)} style={styles.orderRow}>
+                  <Pressable accessibilityRole="button" key={o.id} onPress={() => router.push(`/order/${o.id}`)} style={styles.orderRow}>
                     <Text style={[styles.small, { flex: 1 }]}>{dateTime(o.createdAt)}</Text>
                     <Text style={[styles.small, { color: C.text }]}>{peso(o.total)}</Text>
                   </Pressable>
@@ -85,6 +85,7 @@ export default function Budget() {
               const on = Number(amount) === p;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={p}
                   onPress={() => {
                     tap();

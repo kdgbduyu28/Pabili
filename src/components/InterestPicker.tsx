@@ -12,6 +12,7 @@ export function InterestPicker({ value, onChange }: { value: string[]; onChange:
         const on = value.includes(c.id);
         return (
           <Pressable
+            accessibilityRole="button"
             key={c.id}
             onPress={() => {
               tap();

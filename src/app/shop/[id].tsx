@@ -36,7 +36,7 @@ export default function ShopScreen() {
         title={shop.name}
         cart
         right={
-          <Pressable onPress={() => router.push(`/chat/${shop.id}`)} hitSlop={8} accessibilityLabel="Chat with shop">
+          <Pressable accessibilityRole="button" onPress={() => router.push(`/chat/${shop.id}`)} hitSlop={8} accessibilityLabel="Chat with shop">
             <Ionicons name="chatbubble-ellipses-outline" size={22} color={C.primary} />
           </Pressable>
         }
@@ -56,6 +56,7 @@ export default function ShopScreen() {
                 </Text>
               </View>
               <Pressable
+                accessibilityRole="button"
                 style={[styles.follow, following && { backgroundColor: 'transparent' }]}
                 onPress={() => {
                   bump();
@@ -87,6 +88,7 @@ export default function ShopScreen() {
             </View>
 
             <Pressable
+              accessibilityRole="button"
               disabled={claimed}
               onPress={() => {
                 success();
@@ -105,7 +107,7 @@ export default function ShopScreen() {
             {cats.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cats}>
                 {[null, ...cats].map((c) => (
-                  <Pressable key={c ?? 'all'} onPress={() => setCat(c)} style={[styles.cat, cat === c && styles.catOn]}>
+                  <Pressable accessibilityRole="button" key={c ?? 'all'} onPress={() => setCat(c)} style={[styles.cat, cat === c && styles.catOn]}>
                     <Text style={[styles.catText, cat === c && { color: '#fff' }]}>{c ? getCategory(c)?.name : t('All ({n})', { n: all.length })}</Text>
                   </Pressable>
                 ))}

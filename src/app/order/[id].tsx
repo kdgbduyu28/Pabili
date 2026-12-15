@@ -83,10 +83,10 @@ function Celebrate({ order, onDone }: { order: Order; onDone: () => void }) {
           </Animated.View>
 
           <Animated.View entering={FadeInDown.delay(600)} style={{ width: '100%', gap: 10, marginTop: 24 }}>
-            <Pressable style={styles.whiteBtn} onPress={onDone}>
+            <Pressable accessibilityRole="button" style={styles.whiteBtn} onPress={onDone}>
               <Text style={styles.whiteBtnText}>{t("Track Order")}</Text>
             </Pressable>
-            <Pressable style={styles.ghostBtn} onPress={() => router.dismissTo('/')}>
+            <Pressable accessibilityRole="button" style={styles.ghostBtn} onPress={() => router.dismissTo('/')}>
               <Text style={styles.ghostBtnText}>{t("Continue Shopping")}</Text>
             </Pressable>
           </Animated.View>
@@ -157,7 +157,7 @@ function OrderDetail({ order }: { order: Order }) {
           </LinearGradient>
 
           {isLate(order) && steps.some((s) => s.title === 'Delivery delayed') && (
-            <Pressable style={styles.late} onPress={() => router.push('/vouchers')}>
+            <Pressable accessibilityRole="button" style={styles.late} onPress={() => router.push('/vouchers')}>
               <Ionicons name="time-outline" size={18} color={C.preferred} />
               <Text style={{ flex: 1, fontSize: 12, color: C.coinText }}>
                 {t('This parcel ran late, so we added a ₱50 voucher (LATE50) to your account.')}
@@ -235,7 +235,7 @@ function OrderDetail({ order }: { order: Order }) {
                 {s.items.map((i) => {
                   const p = getProduct(i.productId);
                   return (
-                    <Pressable key={i.key} style={styles.item} onPress={() => router.push(`/product/${i.productId}`)}>
+                    <Pressable accessibilityRole="button" key={i.key} style={styles.item} onPress={() => router.push(`/product/${i.productId}`)}>
                       {p && <ProductImage emoji={p.emoji} gradient={p.gradient} size={64} radius={R.sm} />}
                       <View style={{ flex: 1, gap: 4 }}>
                         <Text numberOfLines={1} style={{ fontSize: 13, color: C.text }}>
@@ -316,7 +316,7 @@ function OrderDetail({ order }: { order: Order }) {
           <Text style={styles.small}>{t("Free returns within 15 days (Pabili time: 15 minutes). Your refund is ₱0, as always.")}</Text>
         </View>
         {RETURN_REASONS.map((r) => (
-          <Pressable key={r} style={styles.reason} onPress={() => setReason(r)}>
+          <Pressable accessibilityRole="button" key={r} style={styles.reason} onPress={() => setReason(r)}>
             <Text style={{ flex: 1, fontSize: 14, color: C.text }}>{t(r)}</Text>
             <Ionicons name={reason === r ? 'radio-button-on' : 'radio-button-off'} size={20} color={reason === r ? C.primary : C.faint} />
           </Pressable>

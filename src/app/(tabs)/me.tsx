@@ -110,7 +110,7 @@ export default function Me() {
               : t(items === 1 ? '{n} item "bought" • {saved} in deals • ₱0 spent' : '{n} items "bought" • {saved} in deals • ₱0 spent', { n: items, saved: peso(saved) })}
           </Text>
           {goal ? (
-            <Pressable style={styles.goal} onPress={() => router.push('/goal')}>
+            <Pressable accessibilityRole="button" style={styles.goal} onPress={() => router.push('/goal')}>
               <View style={styles.goalHead}>
                 <Ionicons name={goal.reachedAt ? 'trophy' : 'flag'} size={14} color={C.primary} />
                 <Text style={styles.goalName} numberOfLines={1}>
@@ -130,7 +130,7 @@ export default function Me() {
               </View>
             </Pressable>
           ) : (
-            <Pressable onPress={() => router.push('/goal')} style={styles.goalCta}>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/goal')} style={styles.goalCta}>
               <Ionicons name="flag-outline" size={14} color={C.primary} />
               <Text style={{ color: C.primary, fontSize: 12, fontWeight: '600' }}>{t("Set a savings goal for this money")}</Text>
             </Pressable>
@@ -141,7 +141,7 @@ export default function Me() {
           <Row title={t("My Purchases")} value={t('View purchase history')} onPress={() => router.push('/orders')} />
           <View style={styles.tabs}>
             {ORDER_TABS.map((tab) => (
-              <Pressable key={tab.id} style={styles.tab} onPress={() => router.push(`/orders?tab=${tab.id}`)}>
+              <Pressable accessibilityRole="button" key={tab.id} style={styles.tab} onPress={() => router.push(`/orders?tab=${tab.id}`)}>
                 <View>
                   <Ionicons name={TAB_ICONS[tab.id]} size={26} color={C.text} />
                   {!!counts[tab.id] && tab.id !== 'completed' && tab.id !== 'cancelled' && (
@@ -177,6 +177,7 @@ export default function Me() {
             })}
           </View>
           <Pressable
+            accessibilityRole="button"
             disabled={checkedToday}
             onPress={() => {
               const got = useShop.getState().checkIn();
@@ -193,7 +194,7 @@ export default function Me() {
           </Pressable>
         </View>
 
-        <Pressable style={[styles.card, styles.trophies]} onPress={() => router.push('/achievements')}>
+        <Pressable accessibilityRole="button" style={[styles.card, styles.trophies]} onPress={() => router.push('/achievements')}>
           <Ionicons name="trophy" size={22} color={C.coin} />
           <Text style={styles.trophyTitle}>
             Achievements <Text style={{ color: C.muted, fontWeight: '400' }}>{badgeCount}/{ACHIEVEMENTS.length}</Text>
@@ -210,7 +211,7 @@ export default function Me() {
 
         <View style={[styles.card, styles.games]}>
           {GAMES.map((g) => (
-            <Pressable key={g.href} style={styles.game} onPress={() => router.push(g.href)}>
+            <Pressable accessibilityRole="button" key={g.href} style={styles.game} onPress={() => router.push(g.href)}>
               <View style={[styles.gameIcon, { backgroundColor: g.bg }]}>
                 <Ionicons name={g.icon} size={22} color="#fff" />
               </View>

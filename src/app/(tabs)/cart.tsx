@@ -87,7 +87,7 @@ export default function Cart() {
             {t('Shopping Cart')} <Text style={{ color: C.muted, fontWeight: '400' }}>({cart.length})</Text>
           </Text>
           {cart.length > 0 && (
-            <Pressable hitSlop={10} onPress={() => setEditing((e) => !e)}>
+            <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setEditing((e) => !e)}>
               <Text style={{ color: C.text, fontSize: 14 }}>{editing ? t("Done") : t("Edit")}</Text>
             </Pressable>
           )}
@@ -115,7 +115,7 @@ export default function Cart() {
                       ? `Cool-off mode: checkout unlocks in ${coolLabel}. Still want it after? You'll get +10 coins.`
                       : 'Cool-off done! Check out now for a +10 coin patience bonus.'}
                   </Text>
-                  <Pressable onPress={changeMind} hitSlop={6}>
+                  <Pressable accessibilityRole="button" onPress={changeMind} hitSlop={6}>
                     <Text style={{ fontSize: 12, fontWeight: '700', color: C.primary }}>{t("Changed my mind")}</Text>
                   </Pressable>
                 </View>
@@ -125,7 +125,7 @@ export default function Cart() {
                 <Text style={{ color: C.ship, fontSize: 12, flex: 1 }}>
                   {t('Claim the FREESHIP voucher to get up to ₱80 off shipping')}
                 </Text>
-                <Pressable onPress={() => router.push('/vouchers')}>
+                <Pressable accessibilityRole="button" onPress={() => router.push('/vouchers')}>
                   <Text style={{ color: C.ship, fontSize: 12, fontWeight: '700' }}>{t("Claim ›")}</Text>
                 </Pressable>
               </View>
@@ -137,7 +137,7 @@ export default function Cart() {
                     <View style={styles.shopRow}>
                       <Checkbox checked={shopAll} onPress={() => setSelected(keys, !shopAll)} />
                       <ShopTag shop={g.shop} />
-                      <Pressable style={styles.shopName} onPress={() => router.push(`/shop/${g.shop.id}`)}>
+                      <Pressable accessibilityRole="button" style={styles.shopName} onPress={() => router.push(`/shop/${g.shop.id}`)}>
                         <Text style={{ fontWeight: '600', color: C.text }} numberOfLines={1}>
                           {g.shop.name}
                         </Text>
@@ -151,7 +151,7 @@ export default function Cart() {
                       return (
                         <View key={l.key} style={styles.item}>
                           <Checkbox checked={item.selected} onPress={() => toggleSelected(l.key)} />
-                          <Pressable onPress={() => router.push(`/product/${l.productId}`)}>
+                          <Pressable accessibilityRole="button" accessibilityLabel={l.product.title} onPress={() => router.push(`/product/${l.productId}`)}>
                             <ProductImage emoji={l.product.emoji} gradient={l.product.gradient} size={80} radius={R.sm} />
                           </Pressable>
                           <View style={{ flex: 1, gap: 6 }}>
@@ -183,6 +183,8 @@ export default function Cart() {
                               </View>
                               {editing ? (
                                 <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={t('Remove {name}', { name: l.product.title })}
                                   hitSlop={8}
                                   onPress={() => {
                                     tap();
@@ -250,7 +252,7 @@ export default function Cart() {
                   </Text>
                   {saved > 0 && <Text style={{ fontSize: 11, color: C.primary }}>{t('Saved {amount}', { amount: peso(saved) })}</Text>}
                 </View>
-                <Pressable onPress={checkout} style={[styles.checkoutBtn, cooling && { backgroundColor: '#94A3B8' }]}>
+                <Pressable accessibilityRole="button" onPress={checkout} style={[styles.checkoutBtn, cooling && { backgroundColor: '#94A3B8' }]}>
                   <Text style={styles.checkoutText}>{cooling ? t('Wait {time}', { time: coolLabel }) : t('Check Out ({n})', { n: selected.length })}</Text>
                 </Pressable>
               </>
@@ -266,6 +268,7 @@ function ShopVoucherChip({ shopId, claimed }: { shopId: string; claimed: boolean
   const v = shopVoucher(getShop(shopId));
   return (
     <Pressable
+      accessibilityRole="button"
       disabled={claimed}
       onPress={() => {
         success();
@@ -304,7 +307,7 @@ function FreeShipBar({ subtotal, reason, gap }: { subtotal: number; reason: Free
         </View>
       </View>
       {!reason && (
-        <Pressable onPress={() => router.navigate('/')} hitSlop={6}>
+        <Pressable accessibilityRole="button" onPress={() => router.navigate('/')} hitSlop={6}>
           <Text style={[styles.shipText, { fontWeight: '700' }]}>{t("Add more ›")}</Text>
         </Pressable>
       )}

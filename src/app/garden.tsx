@@ -118,7 +118,7 @@ export default function Garden() {
     <LinearGradient colors={['#BAE6FD', '#E0F2FE', '#DCFCE7']} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 24 }}>
         <Wrap style={styles.top}>
-          <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
             <Ionicons name="arrow-back" size={24} color={C.text} />
           </Pressable>
           <Text style={styles.title}>{t("Pabili Garden")}</Text>
@@ -165,12 +165,12 @@ export default function Garden() {
             <Button title={t("Harvest reward")} icon="gift" onPress={harvest} style={{ width: '100%', maxWidth: 360, marginTop: 16 }} />
           ) : (
             <View style={styles.actions}>
-              <Pressable onPress={water} disabled={left === 0} style={[styles.action, left === 0 && { opacity: 0.5 }]}>
+              <Pressable accessibilityRole="button" onPress={water} disabled={left === 0} style={[styles.action, left === 0 && { opacity: 0.5 }]}>
                 <Ionicons name="water" size={26} color="#0EA5E9" />
                 <Text style={styles.actionTitle}>{t("Water")}</Text>
                 <Text style={styles.actionSub}>{left > 0 ? t('{n} free left today', { n: left }) : t('Come back tomorrow')}</Text>
               </Pressable>
-              <Pressable onPress={fertilize} style={styles.action}>
+              <Pressable accessibilityRole="button" onPress={fertilize} style={styles.action}>
                 <Ionicons name="flask" size={26} color="#A855F7" />
                 <Text style={styles.actionTitle}>{t("Fertilize")}</Text>
                 <Text style={styles.actionSub}>{t('+{points} for {n} coins', { points: FERTILIZER_POINTS, n: FERTILIZER_COST })}</Text>

@@ -5,6 +5,7 @@ import { ActivityIndicator, GestureResponderEvent, Pressable, StyleProp, StyleSh
 import { Shop } from '../data/catalog';
 import { peso } from '../lib/format';
 import { tap } from '../lib/haptics';
+import { t } from '../i18n';
 import { C, R, themed } from '../theme';
 
 export function ShopTag({ shop, style }: { shop: Shop; style?: StyleProp<ViewStyle> }) {
@@ -99,6 +100,8 @@ export function QtyStepper({ value, onChange, max = 999 }: { value: number; onCh
   return (
     <View style={styles.stepper}>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Decrease quantity')}
         style={styles.stepBtn}
         disabled={value <= 1}
         onPress={() => {
@@ -110,6 +113,8 @@ export function QtyStepper({ value, onChange, max = 999 }: { value: number; onCh
       </Pressable>
       <Text style={styles.stepVal}>{value}</Text>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Increase quantity')}
         style={styles.stepBtn}
         disabled={value >= max}
         onPress={() => {
@@ -157,6 +162,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
   );
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
@@ -195,7 +201,7 @@ export function Row({
   valueColor?: string;
 }) {
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
       {icon && <Ionicons name={icon} size={20} color={C.primary} style={{ marginRight: 10 }} />}
       <Text style={styles.rowTitle}>{title}</Text>
       {value ? (
@@ -236,7 +242,7 @@ export function SectionTitle({ title, right, onPress }: { title: string; right?:
     <View style={styles.sectionTitle}>
       <Text style={styles.sectionText}>{title}</Text>
       {right && (
-        <Pressable onPress={onPress} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={{ color: C.muted, fontSize: 13 }}>{right}</Text>
           <Ionicons name="chevron-forward" size={14} color={C.muted} />
         </Pressable>

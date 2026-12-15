@@ -39,7 +39,7 @@ export default function Mega() {
     <ScrollView>
       <LinearGradient colors={['#7C3AED', '#F43F5E', '#FB7A3C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: insets.top }}>
         <Wrap style={styles.top}>
-          <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
           <View style={{ flex: 1 }} />

@@ -251,6 +251,8 @@ function ProductDetail({ p }: { p: Product }) {
           </Text>
           <View style={{ flex: 1 }} />
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={liked ? t('Remove from My Likes') : t('Add to My Likes')}
             hitSlop={10}
             onPress={() => {
               bump();
@@ -261,6 +263,7 @@ function ProductDetail({ p }: { p: Product }) {
             <Ionicons name={liked ? 'heart' : 'heart-outline'} size={24} color={liked ? C.primary : C.muted} />
           </Pressable>
           <Pressable
+            accessibilityRole="button"
             hitSlop={10}
             style={{ marginLeft: 8 }}
             accessibilityLabel={comparing ? t('Remove from compare') : t('Add to compare')}
@@ -282,6 +285,7 @@ function ProductDetail({ p }: { p: Product }) {
 
       <View style={styles.block}>
         <Pressable
+          accessibilityRole="button"
           disabled={shopClaimed}
           onPress={() => {
             success();
@@ -317,14 +321,14 @@ function ProductDetail({ p }: { p: Product }) {
           <Text style={styles.small}>{p.cod ? `${t('Cash on Delivery')} • ` : ''}{t('15-day free returns • 100% pretend')}</Text>
         </InfoRow>
         {chart && (
-          <Pressable onPress={() => setChartOpen(true)}>
+          <Pressable accessibilityRole="button" onPress={() => setChartOpen(true)}>
             <InfoRow icon="resize-outline" title={t("Size Chart")} chevron>
               <Text style={styles.small}>{t("Find your fit before you buy")}</Text>
             </InfoRow>
           </Pressable>
         )}
         {p.variants.length > 0 && (
-          <Pressable onPress={() => open('cart')}>
+          <Pressable accessibilityRole="button" onPress={() => open('cart')}>
             <InfoRow icon="color-palette-outline" title={t("Select Variation")} chevron>
               <Text style={styles.small} numberOfLines={1}>
                 {p.variants.map((g) => `${g.name} (${g.options.length})`).join(' • ')}
@@ -370,7 +374,7 @@ function ProductDetail({ p }: { p: Product }) {
               {[p, ...fbt].map((x, i) => (
                 <View key={x.id} style={styles.fbtItem}>
                   {i > 0 && <Ionicons name="add" size={18} color={C.muted} style={styles.fbtPlus} />}
-                  <Pressable onPress={() => x.id !== p.id && router.push(`/product/${x.id}`)}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={x.title} onPress={() => x.id !== p.id && router.push(`/product/${x.id}`)}>
                     <ProductImage emoji={x.emoji} gradient={x.gradient} size={84} radius={R.sm} />
                   </Pressable>
                   <Text style={styles.fbtPrice}>{peso(unitPrice(x, {}, now).price)}</Text>
@@ -420,7 +424,7 @@ function ProductDetail({ p }: { p: Product }) {
                 </Text>
               )}
               <PriceChart points={history} />
-              <Pressable style={styles.alertRow} onPress={() => setAlertOpen(true)}>
+              <Pressable accessibilityRole="button" style={styles.alertRow} onPress={() => setAlertOpen(true)}>
                 <Ionicons name={priceTarget ? 'notifications' : 'notifications-outline'} size={18} color={C.primary} />
                 <Text style={[styles.small, { flex: 1, color: C.text }]}>
                   {priceTarget ? t('Price alert at {price} or less', { price: peso(priceTarget) }) : t('Set a price alert')}
@@ -512,19 +516,19 @@ function ProductDetail({ p }: { p: Product }) {
 
       <View style={[styles.topBar, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
         <Wrap style={styles.topBarRow}>
-          <Pressable onPress={back} style={styles.roundBtn} accessibilityLabel={t("Back")}>
+          <Pressable accessibilityRole="button" onPress={back} style={styles.roundBtn} accessibilityLabel={t("Back")}>
             <Ionicons name="arrow-back" size={22} color="#fff" />
           </Pressable>
           <View style={{ flex: 1 }} />
           {compareCount > 0 && (
-            <Pressable onPress={() => router.push('/compare')} style={styles.roundBtn} accessibilityLabel={t('Compare ({n}/{max})', { n: compareCount, max: 3 })}>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/compare')} style={styles.roundBtn} accessibilityLabel={t('Compare ({n}/{max})', { n: compareCount, max: 3 })}>
               <Ionicons name="git-compare" size={20} color="#fff" />
               <View style={styles.compareBadge}>
                 <Text style={styles.compareBadgeText}>{compareCount}</Text>
               </View>
             </Pressable>
           )}
-          <Pressable onPress={() => router.push('/search')} style={styles.roundBtn} accessibilityLabel={t("Search")}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/search')} style={styles.roundBtn} accessibilityLabel={t("Search")}>
             <Ionicons name="search" size={20} color="#fff" />
           </Pressable>
           <View style={styles.roundBtn}>
@@ -535,13 +539,14 @@ function ProductDetail({ p }: { p: Product }) {
 
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom }]}>
         <Wrap style={{ flexDirection: 'row', height: 56 }}>
-          <Pressable style={styles.barBtn} onPress={() => router.push(`/chat/${shop.id}?product=${p.id}`)}>
+          <Pressable accessibilityRole="button" style={styles.barBtn} onPress={() => router.push(`/chat/${shop.id}?product=${p.id}`)}>
             <Ionicons name="chatbubble-ellipses-outline" size={22} color={C.ship} />
             <Text style={[styles.barBtnText, { color: C.ship }]}>{t("Chat")}</Text>
           </Pressable>
           <View style={styles.divider} />
           {out ? (
             <Pressable
+              accessibilityRole="button"
               style={{ flex: 3 }}
               onPress={() => {
                 const on = useShop.getState().toggleRestock(p.id);
@@ -560,11 +565,11 @@ function ProductDetail({ p }: { p: Product }) {
             </Pressable>
           ) : (
             <>
-              <Pressable style={styles.barBtn} onPress={() => open('cart')}>
+              <Pressable accessibilityRole="button" style={styles.barBtn} onPress={() => open('cart')}>
                 <Ionicons name="cart-outline" size={22} color={C.ship} />
                 <Text style={[styles.barBtnText, { color: C.ship }]}>{t("Add to Cart")}</Text>
               </Pressable>
-              <Pressable style={{ flex: 2 }} onPress={() => open('buy')}>
+              <Pressable accessibilityRole="button" style={{ flex: 2 }} onPress={() => open('buy')}>
                 <LinearGradient colors={C.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.buyNow}>
                   <Text style={styles.buyNowText}>{preorder ? t("Pre-order Now") : t("Buy Now")}</Text>
                   {flash && <Text style={styles.buyNowSub}>{peso(lo)} flash price</Text>}
@@ -586,7 +591,7 @@ function ProductDetail({ p }: { p: Product }) {
             <Text style={styles.small}>{t('Stock: {n}', { n: p.stock })}</Text>
             {!!variantLabel(choice) && <Text style={styles.small}>{t('Selected: {v}', { v: variantLabel(choice) })}</Text>}
           </View>
-          <Pressable onPress={() => setMode(null)} hitSlop={10} style={{ alignSelf: 'flex-start' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={() => setMode(null)} hitSlop={10} style={{ alignSelf: 'flex-start' }}>
             <Ionicons name="close" size={24} color={C.muted} />
           </Pressable>
         </View>
@@ -599,6 +604,7 @@ function ProductDetail({ p }: { p: Product }) {
                   const on = choice[g.name] === o;
                   return (
                     <Pressable
+                      accessibilityRole="button"
                       key={o}
                       onPress={() => {
                         tap();
@@ -619,7 +625,7 @@ function ProductDetail({ p }: { p: Product }) {
           </View>
         </ScrollView>
         <View style={{ paddingHorizontal: 14, paddingTop: 8 }}>
-          <Pressable onPress={confirm} style={({ pressed }) => [{ opacity: missing ? 0.5 : pressed ? 0.85 : 1 }]}>
+          <Pressable accessibilityRole="button" onPress={confirm} style={({ pressed }) => [{ opacity: missing ? 0.5 : pressed ? 0.85 : 1 }]}>
             <LinearGradient colors={C.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.confirm}>
               <Text style={styles.buyNowText}>{mode === 'buy' ? t("Buy Now") : t("Add to Cart")}</Text>
             </LinearGradient>
@@ -654,7 +660,7 @@ function ProductDetail({ p }: { p: Product }) {
       <Sheet open={alertOpen} onClose={() => setAlertOpen(false)}>
         <View style={styles.alertHead}>
           <Text style={styles.alertTitle}>{t('Price Alert')}</Text>
-          <Pressable onPress={() => setAlertOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
+          <Pressable accessibilityRole="button" onPress={() => setAlertOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
             <Ionicons name="close" size={22} color={C.muted} />
           </Pressable>
         </View>
@@ -664,7 +670,7 @@ function ProductDetail({ p }: { p: Product }) {
           </Text>
           <View style={styles.options}>
             {targets.map((x) => (
-              <Pressable key={x} onPress={() => saveAlert(x)} style={[styles.option, priceTarget === x && styles.optionOn]}>
+              <Pressable accessibilityRole="button" key={x} onPress={() => saveAlert(x)} style={[styles.option, priceTarget === x && styles.optionOn]}>
                 <Text style={[styles.optionText, priceTarget === x && { color: C.primary }]}>
                   {peso(x)}
                   {x === histLow.price ? ` · ${t('30-day low')}` : ''}

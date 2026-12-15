@@ -55,7 +55,7 @@ export default function Chat() {
       <Header
         title={shop.name}
         right={
-          <Pressable onPress={() => router.push(`/shop/${shop.id}`)} hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Visit shop')} onPress={() => router.push(`/shop/${shop.id}`)} hitSlop={8}>
             <Ionicons name="storefront-outline" size={22} color={C.primary} />
           </Pressable>
         }
@@ -75,7 +75,7 @@ export default function Chat() {
             return (
               <Animated.View key={m.id} entering={FadeInDown.duration(200)} style={[styles.row, m.from === 'me' && { justifyContent: 'flex-end' }]}>
                 {p ? (
-                  <Pressable style={styles.productMsg} onPress={() => router.push(`/product/${p.id}`)}>
+                  <Pressable accessibilityRole="button" style={styles.productMsg} onPress={() => router.push(`/product/${p.id}`)}>
                     <ProductImage emoji={p.emoji} gradient={p.gradient} size={48} radius={R.sm} />
                     <View style={{ flex: 1 }}>
                       <Text numberOfLines={2} style={{ fontSize: 12, color: C.text }}>
@@ -103,7 +103,7 @@ export default function Chat() {
       <View style={[styles.composer, { paddingBottom: insets.bottom + 8 }]}>
         <Wrap style={{ maxWidth: 720, gap: 8 }}>
           {asked && !alreadySent && (
-            <Pressable style={styles.ask} onPress={() => send('', asked.id)}>
+            <Pressable accessibilityRole="button" style={styles.ask} onPress={() => send('', asked.id)}>
               <ProductImage emoji={asked.emoji} gradient={asked.gradient} size={36} radius={4} />
               <Text style={{ flex: 1, fontSize: 12, color: C.text }} numberOfLines={1}>
                 {t('Ask about: {name}', { name: asked.name })}
@@ -113,7 +113,7 @@ export default function Chat() {
           )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} keyboardShouldPersistTaps="handled">
             {QUICK_REPLIES.map((q) => (
-              <Pressable key={q} style={styles.quick} onPress={() => send(q)}>
+              <Pressable accessibilityRole="button" key={q} style={styles.quick} onPress={() => send(q)}>
                 <Text style={{ fontSize: 12, color: C.primary }}>{q}</Text>
               </Pressable>
             ))}
@@ -128,7 +128,7 @@ export default function Chat() {
               returnKeyType="send"
               style={styles.input}
             />
-            <Pressable onPress={() => send(text)} style={styles.sendBtn} accessibilityLabel={t("Send")}>
+            <Pressable accessibilityRole="button" onPress={() => send(text)} style={styles.sendBtn} accessibilityLabel={t("Send")}>
               <Ionicons name="send" size={18} color="#fff" />
             </Pressable>
           </View>

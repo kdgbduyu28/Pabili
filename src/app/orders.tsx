@@ -42,6 +42,7 @@ export default function Orders() {
         cart
         right={
           <Pressable
+            accessibilityRole="button"
             hitSlop={8}
             accessibilityLabel={t('Search orders')}
             onPress={() => {
@@ -72,7 +73,7 @@ export default function Orders() {
       <View style={{ backgroundColor: C.card }}>
         <Wrap style={[styles.tabs, !!query.trim() && { opacity: 0.4 }]}>
           {ORDER_TABS.map((opt) => (
-            <Pressable key={opt.id} style={[styles.tab, tab === opt.id && styles.tabOn]} onPress={() => setTab(opt.id)}>
+            <Pressable accessibilityRole="button" key={opt.id} style={[styles.tab, tab === opt.id && styles.tabOn]} onPress={() => setTab(opt.id)}>
               <Text style={[styles.tabText, tab === opt.id && { color: C.primary, fontWeight: '600' }]}>{t(opt.label)}</Text>
             </Pressable>
           ))}
@@ -97,7 +98,7 @@ export default function Orders() {
               const p = getProduct(item.productId);
               const more = o.shops.reduce((n, s) => n + s.items.length, 0) - 1;
               return (
-                <Pressable key={o.id} style={styles.card} onPress={() => router.push(`/order/${o.id}`)}>
+                <Pressable accessibilityRole="button" key={o.id} style={styles.card} onPress={() => router.push(`/order/${o.id}`)}>
                   <View style={styles.cardHead}>
                     <ShopTag shop={getShop(first.shopId)} />
                     <Text style={{ flex: 1, fontWeight: '600', color: C.text }} numberOfLines={1}>

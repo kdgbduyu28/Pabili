@@ -83,7 +83,7 @@ export default function Search() {
     <View style={{ flex: 1 }}>
       <LinearGradient colors={C.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingTop: insets.top }}>
         <Wrap style={styles.row}>
-          <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
           <View style={styles.inputWrap}>
@@ -100,6 +100,8 @@ export default function Search() {
             />
             {!!text && (
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('Clear search')}
                 hitSlop={8}
                 onPress={() => {
                   setText('');
@@ -110,11 +112,11 @@ export default function Search() {
               </Pressable>
             )}
             {speech && (
-              <Pressable hitSlop={8} onPress={listen} accessibilityLabel={t("Search by voice")}>
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={listen} accessibilityLabel={t("Search by voice")}>
                 <Ionicons name={listening ? 'mic' : 'mic-outline'} size={20} color={listening ? C.primary : C.muted} />
               </Pressable>
             )}
-            <Pressable hitSlop={8} onPress={pickPhoto} accessibilityLabel={t("Search by photo")}>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={pickPhoto} accessibilityLabel={t("Search by photo")}>
               <Ionicons name="camera-outline" size={20} color={C.muted} />
             </Pressable>
           </View>
@@ -127,6 +129,7 @@ export default function Search() {
           <Wrap>
             {typed.map((sg) => (
               <Pressable
+                accessibilityRole="button"
                 key={`${sg.kind}${sg.text}`}
                 style={styles.suggestion}
                 onPress={() => {
@@ -155,7 +158,7 @@ export default function Search() {
               <View>
                 <View style={styles.headRow}>
                   <Text style={styles.head}>{t("Recent Searches")}</Text>
-                  <Pressable onPress={clearRecent}>
+                  <Pressable accessibilityRole="button" onPress={clearRecent}>
                     <Text style={{ color: C.muted, fontSize: 12 }}>{t("Clear")}</Text>
                   </Pressable>
                 </View>
@@ -190,14 +193,14 @@ export default function Search() {
                 <Text style={{ flex: 1, color: C.text, fontSize: 12 }}>
                   Items similar to your photo in <Text style={{ fontWeight: '700' }}>{photo.category.name}</Text>
                 </Text>
-                <Pressable onPress={() => setPhoto(null)} hitSlop={8}>
+                <Pressable accessibilityRole="button" accessibilityLabel={t('Clear photo search')} onPress={() => setPhoto(null)} hitSlop={8}>
                   <Ionicons name="close" size={16} color={C.muted} />
                 </Pressable>
               </View>
             ) : filter ? (
               <View style={styles.filterBanner}>
                 <Text style={{ color: C.primary, fontWeight: '700' }}>{t(FILTERS[filter].label)}</Text>
-                <Pressable onPress={() => router.setParams({ filter: '' })}>
+                <Pressable accessibilityRole="button" onPress={() => router.setParams({ filter: '' })}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
                     <Text style={{ color: C.muted, fontSize: 12 }}>{t("Clear filter")}</Text>
                     <Ionicons name="close" size={14} color={C.muted} />
@@ -214,7 +217,7 @@ export default function Search() {
 
 function Chip({ text, onPress, hot }: { text: string; onPress: () => void; hot?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, hot && { backgroundColor: C.primarySoft }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.chip, hot && { backgroundColor: C.primarySoft }]}>
       <Text style={[styles.chipText, hot && { color: C.primary }]}>{text}</Text>
     </Pressable>
   );

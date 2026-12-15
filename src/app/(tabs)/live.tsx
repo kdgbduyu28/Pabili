@@ -29,7 +29,7 @@ export default function LiveList() {
         <Wrap style={styles.headerRow}>
           <View style={styles.segments}>
             {(['live', 'videos'] as const).map((m) => (
-              <Pressable key={m} onPress={() => setMode(m)} style={[styles.segment, mode === m && styles.segmentOn]}>
+              <Pressable accessibilityRole="button" key={m} onPress={() => setMode(m)} style={[styles.segment, mode === m && styles.segmentOn]}>
                 <Ionicons name={m === 'live' ? 'videocam' : 'play-circle'} size={16} color={mode === m ? '#fff' : C.text} />
                 <Text style={[styles.segmentText, mode === m && { color: '#fff' }]}>{m === 'live' ? t("Live") : t("Videos")}</Text>
               </Pressable>
@@ -43,7 +43,7 @@ export default function LiveList() {
         {mode === 'videos' ? (
           <Wrap style={styles.grid} onLayout={onLayout}>
             {CLIPS.map((c, i) => (
-              <Pressable key={c.id} style={[styles.card, { width: w }]} onPress={() => router.push(`/feed?start=${i}`)}>
+              <Pressable accessibilityRole="button" key={c.id} style={[styles.card, { width: w }]} onPress={() => router.push(`/feed?start=${i}`)}>
                 <LinearGradient colors={c.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.thumb, { height: w * 1.5 }]}>
                   <Text style={{ fontSize: w * 0.38 }}>{c.product.emoji}</Text>
                   <Ionicons name="play" size={22} color="#fff" style={styles.play} />
@@ -67,7 +67,7 @@ export default function LiveList() {
             const { product } = currentItem(s, now);
             const shop = getShop(s.shopId);
             return (
-              <Pressable key={s.id} style={[styles.card, { width: w }]} onPress={() => router.push(`/live/${s.id}`)}>
+              <Pressable accessibilityRole="button" key={s.id} style={[styles.card, { width: w }]} onPress={() => router.push(`/live/${s.id}`)}>
                 <LinearGradient colors={s.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.thumb, { height: w * 1.35 }]}>
                   <View style={styles.badges}>
                     <View style={styles.live}>

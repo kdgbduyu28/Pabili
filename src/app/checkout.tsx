@@ -103,7 +103,7 @@ export default function Checkout() {
             </LinearGradient>
           )}
           {budget !== null && <BudgetNote budget={budget} spent={monthSpent(orders)} adding={sum.total} />}
-          <Pressable style={styles.address} onPress={() => setAddrOpen(true)} accessibilityLabel={t('Change delivery address')}>
+          <Pressable accessibilityRole="button" style={styles.address} onPress={() => setAddrOpen(true)} accessibilityLabel={t('Change delivery address')}>
             <Ionicons name="location-outline" size={20} color={C.primary} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ color: C.text, fontSize: 14 }}>
@@ -160,6 +160,7 @@ export default function Checkout() {
                   />
                 </View>
                 <Pressable
+                  accessibilityRole="button"
                   style={styles.shipping}
                   onPress={() => {
                     tap();
@@ -195,7 +196,7 @@ export default function Checkout() {
           })}
 
           <View style={styles.card}>
-            <Pressable style={styles.optRow} onPress={() => setVoucherOpen((o) => !o)}>
+            <Pressable accessibilityRole="button" style={styles.optRow} onPress={() => setVoucherOpen((o) => !o)}>
               <Ionicons name="ticket-outline" size={20} color={C.primary} />
               <Text style={styles.optTitle}>{t("Pabili Voucher")}</Text>
               <Text style={[styles.small, sum.voucher && { color: C.primary }]}>
@@ -206,7 +207,7 @@ export default function Checkout() {
             {voucherOpen && (
               <Animated.View entering={FadeIn} style={{ paddingHorizontal: 12, paddingBottom: 12, gap: 8 }}>
                 {myVouchers.length === 0 && (
-                  <Pressable onPress={() => router.push('/vouchers')}>
+                  <Pressable accessibilityRole="button" onPress={() => router.push('/vouchers')}>
                     <Text style={{ color: C.primary, fontSize: 13 }}>{t("Claim vouchers first ›")}</Text>
                   </Pressable>
                 )}
@@ -215,6 +216,7 @@ export default function Checkout() {
                   const on = voucherId === v.id;
                   return (
                     <Pressable
+                      accessibilityRole="button"
                       key={v.id}
                       disabled={!ok}
                       onPress={() => {
@@ -296,6 +298,7 @@ export default function Checkout() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {WRAPS.map((w) => (
                     <Pressable
+                      accessibilityRole="button"
                       key={w.id}
                       onPress={() => {
                         tap();
@@ -321,6 +324,7 @@ export default function Checkout() {
               const on = payment === p.id;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={p.id}
                   style={styles.payRow}
                   onPress={() => {
@@ -371,7 +375,7 @@ export default function Checkout() {
             </Text>
             {sum.saved > 0 && <Text style={{ fontSize: 11, color: C.primary }}>{t('Saved {amount}', { amount: peso(sum.saved) })}</Text>}
           </View>
-          <Pressable onPress={place} style={styles.placeBtn}>
+          <Pressable accessibilityRole="button" onPress={place} style={styles.placeBtn}>
             <Text style={styles.placeText}>{t("Place Order")}</Text>
           </Pressable>
         </Wrap>
@@ -380,7 +384,7 @@ export default function Checkout() {
       <Sheet open={addrOpen} onClose={() => setAddrOpen(false)}>
         <View style={styles.sheetHead}>
           <Text style={styles.sheetTitle}>{t('Select Address')}</Text>
-          <Pressable onPress={() => setAddrOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
+          <Pressable accessibilityRole="button" onPress={() => setAddrOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
             <Ionicons name="close" size={22} color={C.muted} />
           </Pressable>
         </View>
@@ -403,6 +407,7 @@ export default function Checkout() {
           })}
         </ScrollView>
         <Pressable
+          accessibilityRole="button"
           style={styles.manage}
           onPress={() => {
             setAddrOpen(false);
@@ -437,6 +442,7 @@ function BudgetNote({ budget, spent, adding }: { budget: number; spent: number; 
   const tone = b.level === 'over' ? C.mall : b.level === 'near' ? C.coinText : C.muted;
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={() => router.push('/budget')}
       style={[styles.budget, b.level !== 'ok' && { backgroundColor: b.level === 'over' ? C.primarySoft : C.coinSoft }]}
     >

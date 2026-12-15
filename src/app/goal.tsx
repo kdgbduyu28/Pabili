@@ -46,6 +46,7 @@ export default function Goal() {
           <View style={styles.presets}>
             {PRESETS.map((p) => (
               <Pressable
+                accessibilityRole="button"
                 key={p.name}
                 onPress={() => {
                   tap();

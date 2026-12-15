@@ -23,6 +23,7 @@ export default function RecentlyViewed() {
         right={
           products.length > 0 ? (
             <Pressable
+              accessibilityRole="button"
               hitSlop={8}
               onPress={() => {
                 tap();

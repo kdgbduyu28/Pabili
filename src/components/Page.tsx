@@ -28,7 +28,7 @@ export function Header({ title, right, cart }: { title: string; right?: ReactNod
   return (
     <View style={[styles.header, { paddingTop: insets.top }]}>
       <Wrap style={styles.headerRow}>
-        <Pressable onPress={back} hitSlop={10} style={styles.backBtn} accessibilityLabel={t("Back")}>
+        <Pressable accessibilityRole="button" onPress={back} hitSlop={10} style={styles.backBtn} accessibilityLabel={t("Back")}>
           <Ionicons name="arrow-back" size={24} color={C.primary} />
         </Pressable>
         <Text style={styles.title} numberOfLines={1}>
@@ -48,11 +48,11 @@ export function SearchHeader({ placeholder, showBack }: { placeholder?: string; 
     <LinearGradient colors={C.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingTop: insets.top }}>
       <Wrap style={styles.searchRow}>
         {showBack && (
-          <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
         )}
-        <Pressable style={styles.searchPill} onPress={() => router.push('/search')}>
+        <Pressable accessibilityRole="button" style={styles.searchPill} onPress={() => router.push('/search')}>
           <Ionicons name="search" size={18} color={C.primary} />
           <Text style={styles.searchText} numberOfLines={1}>
             {placeholder ?? 'Search Pabili'}

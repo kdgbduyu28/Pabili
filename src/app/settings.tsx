@@ -62,6 +62,7 @@ export default function Settings() {
                 const on = settings.theme === opt.id || (!settings.theme && opt.id === 'system');
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={opt.id}
                     onPress={() => {
                       tap();
@@ -84,6 +85,7 @@ export default function Settings() {
                 const on = (settings.lang ?? 'en') === l.id;
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={l.id}
                     onPress={() => {
                       tap();
@@ -147,6 +149,7 @@ export default function Settings() {
               <View style={styles.options}>
                 {COOL_OFF_OPTIONS.map((m) => (
                   <Pressable
+                    accessibilityRole="button"
                     key={m}
                     onPress={() => {
                       tap();
@@ -175,6 +178,7 @@ export default function Settings() {
           </View>
 
           <Pressable
+            accessibilityRole="button"
             style={[styles.card, styles.row]}
             onPress={() => {
               tap();

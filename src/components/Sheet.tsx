@@ -15,7 +15,7 @@ export function Sheet({ open, onClose, children }: { open: boolean; onClose: () 
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(150)} style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t("Close")} />
+        <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t("Close")} />
       </Animated.View>
       <View style={styles.dock} pointerEvents="box-none">
         <Animated.View

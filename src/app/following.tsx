@@ -35,7 +35,7 @@ export default function Following() {
                 .slice(0, 8);
               return (
                 <View key={id} style={styles.card}>
-                  <Pressable style={styles.head} onPress={() => router.push(`/shop/${id}`)}>
+                  <Pressable accessibilityRole="button" style={styles.head} onPress={() => router.push(`/shop/${id}`)}>
                     <ShopAvatar shop={shop} size={40} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{shop.name}</Text>

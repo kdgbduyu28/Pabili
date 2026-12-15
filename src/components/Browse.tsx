@@ -67,6 +67,7 @@ export function Browse({ products, top, empty }: { products: Product[]; top?: Re
             <SortBar sort={sort} onChange={setSort} />
           </View>
           <Pressable
+            accessibilityRole="button"
             style={styles.filterBtn}
             onPress={() => {
               tap();
@@ -186,6 +187,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 function Chip({ on, onPress, children }: { on: boolean; onPress: () => void; children: ReactNode }) {
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={() => {
         tap();
         onPress();

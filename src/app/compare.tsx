@@ -36,7 +36,7 @@ export default function Compare() {
         title={t('Compare ({n}/{max})', { n: products.length, max: COMPARE_MAX })}
         right={
           products.length > 0 ? (
-            <Pressable onPress={() => useShop.getState().clearCompare()} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => useShop.getState().clearCompare()} hitSlop={8}>
               <Text style={styles.clear}>{t('Clear all')}</Text>
             </Pressable>
           ) : undefined
@@ -64,13 +64,13 @@ export default function Compare() {
                           <Text style={styles.pickText}>{t('Best pick')}</Text>
                         </View>
                       )}
-                      <Pressable onPress={() => router.push(`/product/${p.id}`)} style={{ alignItems: 'center', gap: 6 }}>
+                      <Pressable accessibilityRole="button" onPress={() => router.push(`/product/${p.id}`)} style={{ alignItems: 'center', gap: 6 }}>
                         <ProductImage emoji={p.emoji} gradient={p.gradient} size={64} radius={R.sm} />
                         <Text style={styles.title} numberOfLines={2}>
                           {p.name}
                         </Text>
                       </Pressable>
-                      <Pressable onPress={() => remove(p.id)} hitSlop={8} accessibilityLabel={t('Remove from compare')} style={styles.remove}>
+                      <Pressable accessibilityRole="button" onPress={() => remove(p.id)} hitSlop={8} accessibilityLabel={t('Remove from compare')} style={styles.remove}>
                         <Ionicons name="close-circle" size={20} color={C.faint} />
                       </Pressable>
                     </View>

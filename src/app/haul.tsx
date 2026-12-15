@@ -69,7 +69,7 @@ export default function Haul() {
                   const p = getProduct(i.productId);
                   if (!p) return null;
                   return (
-                    <Pressable key={`${i.orderId}${i.key}`} style={{ width: w }} onPress={() => router.push(`/product/${p.id}`)}>
+                    <Pressable accessibilityRole="button" key={`${i.orderId}${i.key}`} style={{ width: w }} onPress={() => router.push(`/product/${p.id}`)}>
                       <ProductImage emoji={p.emoji} gradient={p.gradient} size={w} radius={R.md} />
                       {i.qty > 1 && (
                         <View style={styles.qty}>

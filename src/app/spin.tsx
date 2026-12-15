@@ -106,7 +106,7 @@ export default function Spin() {
     <LinearGradient colors={['#4C1D95', '#BE185D', '#F43F5E']} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 24 }}>
         <Wrap style={styles.top}>
-          <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
           <View style={{ flex: 1 }} />
@@ -148,7 +148,7 @@ export default function Spin() {
                 <Circle cx={SIZE / 2} cy={SIZE / 2} r={34} fill="#fff" stroke="#FACC15" strokeWidth={4} />
               </Svg>
             </Animated.View>
-            <Pressable onPress={spin} disabled={spinning} style={styles.hub} accessibilityLabel={t("Spin")}>
+            <Pressable accessibilityRole="button" onPress={spin} disabled={spinning} style={styles.hub} accessibilityLabel={t("Spin")}>
               <Text style={styles.hubText}>{spinning ? '...' : 'SPIN'}</Text>
             </Pressable>
           </View>
@@ -165,7 +165,7 @@ export default function Spin() {
             </Animated.View>
           )}
 
-          <Pressable onPress={spin} disabled={spinning} style={[styles.spinBtn, spinning && { opacity: 0.6 }]}>
+          <Pressable accessibilityRole="button" onPress={spin} disabled={spinning} style={[styles.spinBtn, spinning && { opacity: 0.6 }]}>
             <Text style={styles.spinBtnText}>
               {freeLeft > 0 ? t('Spin for free') : t('Spin for {n} coins', { n: EXTRA_SPIN_COST })}
             </Text>

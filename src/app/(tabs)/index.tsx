@@ -108,7 +108,7 @@ function Banners() {
         onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / w))}
       >
         {BANNERS.map((b) => (
-          <Pressable key={b.title} onPress={() => router.push(b.href as Href)}>
+          <Pressable accessibilityRole="button" key={b.title} onPress={() => router.push(b.href as Href)}>
             <LinearGradient colors={b.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, { width: w, height: h }]}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.bannerTitle}>{t(b.title)}</Text>
@@ -164,7 +164,7 @@ function QuickActions() {
   return (
     <View style={[styles.card, styles.quick]}>
       {items.map((it) => (
-        <Pressable key={it.label} style={styles.quickItem} onPress={it.onPress}>
+        <Pressable accessibilityRole="button" key={it.label} style={styles.quickItem} onPress={it.onPress}>
           <View style={styles.quickIcon}>
             {it.icon === 'coin' ? <Coin size={24} /> : <Ionicons name={it.icon} size={22} color={C.primary} />}
           </View>
@@ -187,7 +187,7 @@ function Categories() {
         {cols.map((col) => (
           <View key={col[0].id}>
             {col.map((c) => (
-              <Pressable key={c.id} style={styles.cat} onPress={() => router.push(`/category/${c.id}`)}>
+              <Pressable accessibilityRole="button" key={c.id} style={styles.cat} onPress={() => router.push(`/category/${c.id}`)}>
                 <View style={styles.catIcon}>
                   <Ionicons name={c.icon} size={26} color={C.primary} />
                 </View>
@@ -210,7 +210,7 @@ function MegaStrip() {
   const days = Math.floor(ms / 86400000);
   if (!mega.live && days > 7) return null;
   return (
-    <Pressable onPress={() => router.push('/mega')} style={{ marginHorizontal: 8, marginBottom: 8 }}>
+    <Pressable accessibilityRole="button" onPress={() => router.push('/mega')} style={{ marginHorizontal: 8, marginBottom: 8 }}>
       <LinearGradient colors={['#7C3AED', '#F43F5E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.mega}>
         <Text style={styles.megaLabel}>{mega.label}</Text>
         <View style={{ flex: 1 }}>
@@ -272,7 +272,7 @@ function FlashStrip() {
   const deals = flashDeals(start);
   return (
     <View style={styles.card}>
-      <Pressable style={styles.flashHead} onPress={() => router.push('/deals')}>
+      <Pressable accessibilityRole="button" style={styles.flashHead} onPress={() => router.push('/deals')}>
         <View style={styles.flashTitleRow}>
           <Ionicons name="flash" size={18} color={C.primary} />
           <Text style={styles.flashTitle}>{t("FLASH SALE")}</Text>
@@ -286,6 +286,7 @@ function FlashStrip() {
           const progress = flashProgress(d, now);
           return (
             <Pressable
+              accessibilityRole="button"
               key={d.product.id}
               style={{ width: 112 }}
               onPress={() => {

@@ -108,7 +108,7 @@ export default function Unbox() {
     <LinearGradient colors={['#2A1A3F', '#4C1D95', '#BE185D']} style={{ flex: 1 }}>
       <View style={{ paddingTop: insets.top }}>
         <Wrap style={styles.top}>
-          <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
             <Ionicons name="close" size={28} color="#fff" />
           </Pressable>
         </Wrap>
@@ -121,7 +121,7 @@ export default function Unbox() {
           </Text>
 
           {!alreadyOpen && (
-            <Pressable onPress={tapBox} accessibilityLabel={t("Open parcel")} style={{ marginTop: 32, height: 230, justifyContent: 'flex-end' }}>
+            <Pressable accessibilityRole="button" onPress={tapBox} accessibilityLabel={t("Open parcel")} style={{ marginTop: 32, height: 230, justifyContent: 'flex-end' }}>
               <Animated.View style={[styles.lid, lidStyle, wrap && { backgroundColor: wrap.colors[1], borderColor: wrap.colors[0] }]}>
                 <View style={styles.tapeV} />
               </Animated.View>
@@ -167,10 +167,10 @@ export default function Unbox() {
 
           {open && (
             <Animated.View entering={FadeInDown.delay(alreadyOpen ? 0 : 900)} style={{ width: '100%', gap: 10, marginTop: 28 }}>
-              <Pressable style={styles.whiteBtn} onPress={() => router.replace(`/rate/${order.id}`)}>
+              <Pressable accessibilityRole="button" style={styles.whiteBtn} onPress={() => router.replace(`/rate/${order.id}`)}>
                 <Text style={styles.whiteBtnText}>{t('Rate & earn {n} coins', { n: items.length * COINS_PER_REVIEW })}</Text>
               </Pressable>
-              <Pressable style={styles.ghostBtn} onPress={() => router.replace(`/order/${order.id}`)}>
+              <Pressable accessibilityRole="button" style={styles.ghostBtn} onPress={() => router.replace(`/order/${order.id}`)}>
                 <Text style={styles.ghostBtnText}>{t("View order")}</Text>
               </Pressable>
             </Animated.View>

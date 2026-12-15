@@ -23,7 +23,7 @@ export function AddressCard({
   right?: ReactNode;
 }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}>
       {left}
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={styles.top} numberOfLines={1}>

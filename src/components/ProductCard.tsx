@@ -19,6 +19,7 @@ export const ProductCard = memo(function ProductCard({ product: p, width, now }:
   const pct = Math.round((1 - price / p.originalPrice) * 100);
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={() => router.push(`/product/${p.id}`)}
       style={({ pressed }) => [styles.card, { width }, pressed && { opacity: 0.85 }]}
     >

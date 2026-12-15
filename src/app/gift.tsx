@@ -55,7 +55,7 @@ export default function GiftPage() {
           <Text style={styles.sub}>{t('For {name}', { name: gift.t })}</Text>
 
           {!open ? (
-            <Pressable onPress={unwrap} accessibilityLabel={t("Unwrap gift")} style={{ marginTop: 24, alignItems: 'center', gap: 14 }}>
+            <Pressable accessibilityRole="button" onPress={unwrap} accessibilityLabel={t("Unwrap gift")} style={{ marginTop: 24, alignItems: 'center', gap: 14 }}>
               <Animated.View style={style}>
                 <LinearGradient colors={wrap.colors} style={styles.box}>
                   <View style={[styles.ribbonV, { backgroundColor: wrap.ribbon }]} />
@@ -85,7 +85,7 @@ export default function GiftPage() {
                 ))}
               </View>
               <Text style={styles.note}>{t("Pabili gifts are pretend: nothing ships, nobody pays, and the thought still counts.")}</Text>
-              <Pressable style={styles.cta} onPress={() => router.replace('/')}>
+              <Pressable accessibilityRole="button" style={styles.cta} onPress={() => router.replace('/')}>
                 <Text style={styles.ctaText}>{t("Shop on Pabili")}</Text>
               </Pressable>
             </>

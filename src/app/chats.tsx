@@ -26,7 +26,7 @@ export default function Chats() {
             <EmptyState icon="chatbubbles-outline" title={t("No chats yet")} subtitle={t('Tap "Chat" on any product to message the seller.')} />
           ) : (
             threads.map(({ shop, last }) => (
-              <Pressable key={shop.id} style={styles.row} onPress={() => router.push(`/chat/${shop.id}`)}>
+              <Pressable accessibilityRole="button" key={shop.id} style={styles.row} onPress={() => router.push(`/chat/${shop.id}`)}>
                 <ShopAvatar shop={shop} size={46} />
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={styles.name}>{shop.name}</Text>

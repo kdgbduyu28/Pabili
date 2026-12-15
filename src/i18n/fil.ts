@@ -884,4 +884,15 @@ export const fil: Record<string, string> = {
   "This screen hit an error. Try again, and if it keeps happening, restart the app.":
     "Nagka-error ang screen na ito. Subukan ulit, at kung paulit-ulit, i-restart ang app.",
   Retry: "Subukan ulit",
+
+  // Screen reader labels for icon-only buttons
+  'Remove {name}': 'Alisin ang {name}',
+  'Visit shop': 'Bisitahin ang shop',
+  'Remove from My Likes': 'Alisin sa Mga Gusto Ko',
+  'Add to My Likes': 'Idagdag sa Mga Gusto Ko',
+  '{n} stars': '{n} bituin',
+  'Clear search': 'I-clear ang search',
+  'Clear photo search': 'I-clear ang photo search',
+  'Decrease quantity': 'Bawasan ang dami',
+  'Increase quantity': 'Dagdagan ang dami',
 };

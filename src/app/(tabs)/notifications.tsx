@@ -42,14 +42,14 @@ export default function Notifications() {
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <Wrap style={styles.headerRow}>
           <Text style={styles.title}>{t("Notifications")}</Text>
-          <Pressable hitSlop={8} onPress={() => router.push('/chats')} accessibilityLabel={t("Chats")} style={{ marginRight: 14 }}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/chats')} accessibilityLabel={t("Chats")} style={{ marginRight: 14 }}>
             <Ionicons name="chatbubbles-outline" size={24} color={C.primary} />
           </Pressable>
           <CartButton color={C.primary} />
         </Wrap>
         <Wrap style={styles.filters}>
           {FILTERS.map((f) => (
-            <Pressable key={f.id} onPress={() => setFilter(f.id)} style={[styles.chip, filter === f.id && styles.chipOn]}>
+            <Pressable accessibilityRole="button" key={f.id} onPress={() => setFilter(f.id)} style={[styles.chip, filter === f.id && styles.chipOn]}>
               <Text style={[styles.chipText, filter === f.id && { color: '#fff' }]}>{t(f.label)}</Text>
             </Pressable>
           ))}
@@ -64,6 +64,7 @@ export default function Notifications() {
               const unread = n.at > visitSeenAt.current;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={n.id}
                   onPress={() => router.push(n.href as Href)}
                   style={({ pressed }) => [styles.row, unread && styles.unread, pressed && { opacity: 0.8 }]}

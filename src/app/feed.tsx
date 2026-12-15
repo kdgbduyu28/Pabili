@@ -69,7 +69,7 @@ export default function Feed() {
       </ScrollView>
 
       <View style={[styles.top, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
-        <Pressable onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
+        <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
           <Ionicons name="arrow-back" size={26} color="#fff" />
         </Pressable>
         <Text style={styles.topTitle}>{t("For You")}</Text>
@@ -155,7 +155,7 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
   };
 
   return (
-    <Pressable onLongPress={like} delayLongPress={250} style={{ height, width }}>
+    <Pressable accessibilityRole="button" onLongPress={like} delayLongPress={250} style={{ height, width }}>
       <LinearGradient colors={clip.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
         <Animated.View style={hero}>
@@ -180,7 +180,7 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
         <Text style={styles.caption} numberOfLines={2}>
           {clip.caption}
         </Text>
-        <Pressable style={styles.chip} onPress={() => router.push(`/product/${p.id}`)}>
+        <Pressable accessibilityRole="button" style={styles.chip} onPress={() => router.push(`/product/${p.id}`)}>
           <ProductImage emoji={p.emoji} gradient={p.gradient} size={44} radius={R.sm} />
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1} style={{ fontSize: 12, color: C.text }}>
@@ -188,7 +188,7 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
             </Text>
             <Text style={{ color: C.primary, fontWeight: '800' }}>{peso(price)}</Text>
           </View>
-          <Pressable onPress={buy} style={styles.buy}>
+          <Pressable accessibilityRole="button" onPress={buy} style={styles.buy}>
             <Ionicons name="cart" size={16} color="#fff" />
             <Text style={styles.buyText}>{t("Buy")}</Text>
           </Pressable>
@@ -203,7 +203,7 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
 
 function RailButton({ icon, label, onPress, color = '#fff' }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; color?: string }) {
   return (
-    <Pressable onPress={onPress} style={{ alignItems: 'center', gap: 2 }} hitSlop={6}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={{ alignItems: 'center', gap: 2 }} hitSlop={6}>
       <Ionicons name={icon} size={32} color={color} />
       <Text style={styles.railText}>{label}</Text>
     </Pressable>

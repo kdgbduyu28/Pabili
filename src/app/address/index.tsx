@@ -30,7 +30,7 @@ export default function Addresses() {
               right={<Text style={styles.edit}>{t('Edit')}</Text>}
             />
           ))}
-          <Pressable style={styles.add} onPress={() => router.push('/address/edit')}>
+          <Pressable accessibilityRole="button" style={styles.add} onPress={() => router.push('/address/edit')}>
             <Ionicons name="add-circle-outline" size={20} color={C.primary} />
             <Text style={styles.addText}>{t('Add a new address')}</Text>
           </Pressable>

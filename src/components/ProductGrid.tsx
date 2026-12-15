@@ -46,6 +46,7 @@ export function SortBar({ sort, onChange }: { sort: Sort; onChange: (s: Sort) =>
         const active = opt.id === 'price' ? sort.startsWith('price') : sort === opt.id;
         return (
           <Pressable
+            accessibilityRole="button"
             key={opt.id}
             style={[styles.sortTab, active && styles.sortActive]}
             onPress={() => {

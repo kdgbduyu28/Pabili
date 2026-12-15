@@ -159,7 +159,7 @@ export default function WrappedScreen() {
           </View>
         ))}
       </View>
-      <Pressable onPress={back} hitSlop={10} style={[styles.close, { top: insets.top + 22 }]} accessibilityLabel={t("Close")}>
+      <Pressable accessibilityRole="button" onPress={back} hitSlop={10} style={[styles.close, { top: insets.top + 22 }]} accessibilityLabel={t("Close")}>
         <Ionicons name="close" size={28} color="#fff" />
       </Pressable>
 
@@ -172,6 +172,7 @@ export default function WrappedScreen() {
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <View style={{ flex: 1, flexDirection: 'row', marginTop: insets.top + 60 }} pointerEvents="box-none">
           <Pressable
+            accessibilityRole="button"
             style={{ flex: 1 }}
             onPress={() => {
               tap();
@@ -180,6 +181,7 @@ export default function WrappedScreen() {
             accessibilityLabel={t("Previous")}
           />
           <Pressable
+            accessibilityRole="button"
             style={{ flex: 2 }}
             onPress={() => {
               tap();
@@ -192,6 +194,7 @@ export default function WrappedScreen() {
       {i === last && (
         <View style={[styles.shareLayer, { bottom: insets.bottom + 40 }]} pointerEvents="box-none">
           <Pressable
+            accessibilityRole="button"
             style={styles.share}
             onPress={() =>
               shareText(`My Pabili Wrapped for ${w.label}: ${w.items} things "bought", ${peso(w.kept)} kept in my wallet. I'm ${w.persona.title}!`)

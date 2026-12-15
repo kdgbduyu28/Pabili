@@ -118,6 +118,7 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
               </Text>
             </View>
             <Pressable
+              accessibilityRole="button"
               onPress={() => {
                 bump();
                 setFollowing((f) => !f);
@@ -138,7 +139,7 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
           <View style={styles.round}>
             <CartButton size={20} />
           </View>
-          <Pressable onPress={back} hitSlop={8} style={styles.round} accessibilityLabel={t("Close")}>
+          <Pressable accessibilityRole="button" onPress={back} hitSlop={8} style={styles.round} accessibilityLabel={t("Close")}>
             <Ionicons name="close" size={22} color="#fff" />
           </Pressable>
         </Wrap>
@@ -158,6 +159,7 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
               <Text style={{ fontSize: 11, color: C.muted }}>{t("Only for viewers right now · Min. spend ₱199")}</Text>
             </View>
             <Pressable
+              accessibilityRole="button"
               onPress={() => {
                 success();
                 useShop.getState().claimVoucher('LIVE30');
@@ -181,7 +183,7 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
           ))}
         </View>
 
-        <Pressable style={styles.pinned} onPress={() => router.push(`/product/${product.id}`)}>
+        <Pressable accessibilityRole="button" style={styles.pinned} onPress={() => router.push(`/product/${product.id}`)}>
           <ProductImage emoji={product.emoji} gradient={product.gradient} size={64} radius={R.sm} />
           <View style={{ flex: 1, gap: 3 }}>
             <Text numberOfLines={1} style={{ fontSize: 13, color: C.text }}>
@@ -195,7 +197,7 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
               Only {stock} left at this price · next item in {Math.ceil(endsIn / 1000)}s
             </Text>
           </View>
-          <Pressable onPress={mine} style={styles.mine}>
+          <Pressable accessibilityRole="button" onPress={mine} style={styles.mine}>
             <Text style={styles.mineText}>{t("Mine!")}</Text>
           </Pressable>
         </Pressable>
@@ -210,7 +212,7 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
             returnKeyType="send"
             style={styles.input}
           />
-          <Pressable onPress={heart} style={styles.heartBtn} accessibilityLabel={t("Send a heart")}>
+          <Pressable accessibilityRole="button" onPress={heart} style={styles.heartBtn} accessibilityLabel={t("Send a heart")}>
             <Ionicons name="heart" size={22} color="#fff" />
           </Pressable>
         </View>
