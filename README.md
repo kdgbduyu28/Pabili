@@ -5,6 +5,11 @@ check out all you want, and pay ₱0. No real payments, and nothing ever ships.
 
 Live: https://pabili.pages.dev
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Pabili on a desktop browser" width="72%">
+  <img src="docs/screenshot-mobile.png" alt="Pabili on a phone" width="22%">
+</p>
+
 ## What's in it
 
 - Product pages, categories, search, deals, flash sales and live-selling screens
