@@ -39,3 +39,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Secrets and local settings
+.env
+.env.*
+*.keystore
+key.properties
+.wrangler/
+.claude/settings.local.json
+!.env.example
