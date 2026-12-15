@@ -878,4 +878,10 @@ export const fil: Record<string, string> = {
   "Product, shop or order ID": "Produkto, shop o order ID",
   "No matching orders": "Walang tugmang order",
   "Try a product name, a shop or an order ID.": "Subukan ang pangalan ng produkto, shop o order ID.",
+
+  // Error screen
+  "Something went wrong": "May nagkaproblema",
+  "This screen hit an error. Try again, and if it keeps happening, restart the app.":
+    "Nagka-error ang screen na ito. Subukan ulit, at kung paulit-ulit, i-restart ang app.",
+  Retry: "Subukan ulit",
 };
