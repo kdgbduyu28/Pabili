@@ -1,5 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -8,11 +9,13 @@ import { Notifier } from '../components/Notifier';
 import { Overlays } from '../components/Overlays';
 import { Watcher } from '../components/Watcher';
 import { setLang, t } from '../i18n';
+import { registerServiceWorker } from '../lib/sw';
 import { NOTIFICATIONS_SUPPORTED } from '../lib/push';
 import { useShop } from '../store/useShop';
 import { C, Scheme, setScheme } from '../theme';
 
 export default function RootLayout() {
+  useEffect(registerServiceWorker, []);
   const system = useColorScheme();
   // Older saved settings have no theme field yet.
   const pref = useShop((s) => s.settings.theme) ?? 'system';
