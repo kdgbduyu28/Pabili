@@ -1,12 +1,6 @@
 import { t } from '../i18n';
 
-export function peso(n: number): string {
-  const r = Math.round(n);
-  const s = Math.abs(r)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${r < 0 ? '-' : ''}₱${s}`;
-}
+export { peso } from '@kdgbduyu28/rn-kit/format';
 
 export function compact(n: number): string {
   if (n >= 10000) return '10k+';
