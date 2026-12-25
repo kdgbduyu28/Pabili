@@ -91,6 +91,31 @@ test('the product sheet works from the keyboard', async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
+test('Tab and Escape also work while typing in a sheet', async ({ page }) => {
+  await startWith(page);
+  await page.goto(`/product/${COFFEE.id}`);
+  const opener = page.getByRole('button', { name: /Set a price alert/ });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Price Alert' });
+  const price = sheet.getByLabel('Or type your own price');
+  await price.fill('120');
+
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  }
+
+  await price.focus();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(opener).toBeFocused();
+
+  // What was typed is still there.
+  await page.keyboard.press('Enter');
+  await expect(price).toHaveValue('120');
+});
+
 test('messages are announced', async ({ page }) => {
   await startWith(page);
   await page.goto(`/product/${COFFEE.id}`);

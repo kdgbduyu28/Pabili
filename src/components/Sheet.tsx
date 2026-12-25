@@ -22,7 +22,17 @@ function OpenSheet({ label, onClose, children }: SheetProps) {
   const ref = useRef<View>(null);
   useDialogFocus(ref, onClose);
   return (
-    <View ref={ref} role="dialog" aria-modal accessibilityLabel={label} tabIndex={-1} style={styles.root}>
+    <View
+      ref={ref}
+      role="dialog"
+      aria-modal
+      // VoiceOver's own version of aria-modal and Escape.
+      accessibilityViewIsModal
+      onAccessibilityEscape={onClose}
+      accessibilityLabel={label}
+      tabIndex={-1}
+      style={styles.root}
+    >
       <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(150)} style={styles.backdrop}>
         <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t("Close")} />
       </Animated.View>
