@@ -20,7 +20,8 @@ export default function Achievements() {
   return (
     <View style={{ flex: 1 }}>
       <Header title={t("Achievements")} />
-      <ScrollView>
+      {/* Nothing in here takes focus, so the keyboard needs the list itself to scroll. */}
+      <ScrollView tabIndex={0}>
         <Wrap>
           <View style={styles.summary}>
             <Ionicons name="trophy" size={34} color={C.coinText} />

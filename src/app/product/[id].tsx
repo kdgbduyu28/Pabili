@@ -190,6 +190,9 @@ function ProductDetail({ p }: { p: Product }) {
       <ScrollView
         horizontal
         pagingEnabled
+        tabIndex={0}
+        role="group"
+        aria-label={p.title}
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={(e) => setImgIndex(Math.round(e.nativeEvent.contentOffset.x / imgSize))}
       >

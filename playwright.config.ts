@@ -1,4 +1,3 @@
-import process from 'node:process';
 import { defineConfig, devices } from '@playwright/test';
 
 // The tests work out today's prices with the app's own code, so both sides need the same timezone.

@@ -53,7 +53,7 @@ export function SearchHeader({ placeholder, showBack }: { placeholder?: string; 
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
         )}
-        <Pressable accessibilityRole="button" style={styles.searchPill} onPress={() => router.push('/search')}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Search Pabili')} style={styles.searchPill} onPress={() => router.push('/search')}>
           <Ionicons name="search" size={18} color={C.primaryText} />
           <Text style={styles.searchText} numberOfLines={1}>
             {placeholder ?? t('Search Pabili')}
