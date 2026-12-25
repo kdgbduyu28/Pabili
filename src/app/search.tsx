@@ -13,6 +13,7 @@ import { Category, PRODUCTS, TRENDING, getShop, photoCategory, search, suggest }
 import { tap } from '../lib/haptics';
 import { toast } from '../store/useUi';
 import { useShop } from '../store/useShop';
+import { heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -87,9 +88,10 @@ export default function Search() {
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
           <View style={styles.inputWrap}>
-            <Ionicons name="search" size={18} color={C.primary} />
+            <Ionicons name="search" size={18} color={C.primaryText} />
             <TextInput
               autoFocus={!params.q && !filter}
+              accessibilityLabel={t('Search Pabili')}
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => submit(text)}
@@ -112,8 +114,8 @@ export default function Search() {
               </Pressable>
             )}
             {speech && (
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={listen} accessibilityLabel={t("Search by voice")}>
-                <Ionicons name={listening ? 'mic' : 'mic-outline'} size={20} color={listening ? C.primary : C.muted} />
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={listen} accessibilityLabel={listening ? t('Stop listening') : t("Search by voice")}>
+                <Ionicons name={listening ? 'mic' : 'mic-outline'} size={20} color={listening ? C.primaryText : C.muted} />
               </Pressable>
             )}
             <Pressable accessibilityRole="button" hitSlop={8} onPress={pickPhoto} accessibilityLabel={t("Search by photo")}>
@@ -157,7 +159,7 @@ export default function Search() {
             {recent.length > 0 && (
               <View>
                 <View style={styles.headRow}>
-                  <Text style={styles.head}>{t("Recent Searches")}</Text>
+                  <Text {...heading(2)} style={styles.head}>{t("Recent Searches")}</Text>
                   <Pressable accessibilityRole="button" onPress={clearRecent}>
                     <Text style={{ color: C.muted, fontSize: 12 }}>{t("Clear")}</Text>
                   </Pressable>
@@ -171,8 +173,8 @@ export default function Search() {
             )}
             <View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10 }}>
-                <Ionicons name="flame" size={16} color={C.primary} />
-                <Text style={styles.head}>{t("Trending Now")}</Text>
+                <Ionicons name="flame" size={16} color={C.primaryText} />
+                <Text {...heading(2)} style={styles.head}>{t("Trending Now")}</Text>
               </View>
               <View style={styles.chips}>
                 {TRENDING.map((r) => (
@@ -199,7 +201,7 @@ export default function Search() {
               </View>
             ) : filter ? (
               <View style={styles.filterBanner}>
-                <Text style={{ color: C.primary, fontWeight: '700' }}>{t(FILTERS[filter].label)}</Text>
+                <Text style={{ color: C.primaryText, fontWeight: '700' }}>{t(FILTERS[filter].label)}</Text>
                 <Pressable accessibilityRole="button" onPress={() => router.setParams({ filter: '' })}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
                     <Text style={{ color: C.muted, fontSize: 12 }}>{t("Clear filter")}</Text>
@@ -218,7 +220,7 @@ export default function Search() {
 function Chip({ text, onPress, hot }: { text: string; onPress: () => void; hot?: boolean }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={[styles.chip, hot && { backgroundColor: C.primarySoft }]}>
-      <Text style={[styles.chipText, hot && { color: C.primary }]}>{text}</Text>
+      <Text style={[styles.chipText, hot && { color: C.primaryText }]}>{text}</Text>
     </Pressable>
   );
 }

@@ -76,7 +76,7 @@ export default function Feed() {
         <CartButton />
       </View>
 
-      <Sheet open={!!comments} onClose={() => setComments(null)}>
+      <Sheet label={t('Comments')} open={!!comments} onClose={() => setComments(null)}>
         {comments && (
           <View style={{ padding: 16, gap: 12 }}>
             <Text style={{ fontWeight: '700', fontSize: 15, color: C.text }}>{compact(comments.comments)} comments</Text>
@@ -155,7 +155,8 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
   };
 
   return (
-    <Pressable accessibilityRole="button" onLongPress={like} delayLongPress={250} style={{ height, width }}>
+    // Holding anywhere likes the clip; the heart button is the keyboard and screen reader way.
+    <Pressable tabIndex={-1} onLongPress={like} delayLongPress={250} style={{ height, width }}>
       <LinearGradient colors={clip.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
         <Animated.View style={hero}>
@@ -170,8 +171,14 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
         <View style={styles.creator}>
           <Text style={{ color: '#fff', fontWeight: '900' }}>{clip.creator[1].toUpperCase()}</Text>
         </View>
-        <RailButton icon={liked ? 'heart' : 'heart-outline'} color={liked ? C.primary : '#fff'} label={compact(clip.likes + (liked ? 1 : 0))} onPress={like} />
-        <RailButton icon="chatbubble-ellipses" label={compact(clip.comments)} onPress={onComments} />
+        <RailButton
+          icon={liked ? 'heart' : 'heart-outline'}
+          color={liked ? '#FB7185' : '#fff'}
+          name={liked ? t('Unlike this video') : t('Like this video')}
+          label={compact(clip.likes + (liked ? 1 : 0))}
+          onPress={like}
+        />
+        <RailButton icon="chatbubble-ellipses" name={t('{n} comments', { n: compact(clip.comments) })} label={compact(clip.comments)} onPress={onComments} />
         <RailButton icon="arrow-redo" label={t("Share")} onPress={() => shareText(t('Look what I found on Pabili: {name} for {price}', { name: p.name, price: peso(price) }))} />
       </View>
 
@@ -180,19 +187,25 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
         <Text style={styles.caption} numberOfLines={2}>
           {clip.caption}
         </Text>
-        <Pressable accessibilityRole="button" style={styles.chip} onPress={() => router.push(`/product/${p.id}`)}>
-          <ProductImage emoji={p.emoji} gradient={p.gradient} size={44} radius={R.sm} />
-          <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={{ fontSize: 12, color: C.text }}>
-              {p.title}
-            </Text>
-            <Text style={{ color: C.primary, fontWeight: '800' }}>{peso(price)}</Text>
-          </View>
+        <View style={styles.chip}>
+          <Pressable
+            accessibilityRole="button"
+            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            onPress={() => router.push(`/product/${p.id}`)}
+          >
+            <ProductImage emoji={p.emoji} gradient={p.gradient} size={44} radius={R.sm} />
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={{ fontSize: 12, color: C.text }}>
+                {p.title}
+              </Text>
+              <Text style={{ color: C.primaryText, fontWeight: '800' }}>{peso(price)}</Text>
+            </View>
+          </Pressable>
           <Pressable accessibilityRole="button" onPress={buy} style={styles.buy}>
             <Ionicons name="cart" size={16} color="#fff" />
             <Text style={styles.buyText}>{t("Buy")}</Text>
           </Pressable>
-        </Pressable>
+        </View>
         <View style={styles.track}>
           <Animated.View style={[styles.fill, bar]} />
         </View>
@@ -201,9 +214,22 @@ const ClipPage = memo(function ClipPage({ clip, active, height, width, onComment
   );
 });
 
-function RailButton({ icon, label, onPress, color = '#fff' }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; color?: string }) {
+function RailButton({
+  icon,
+  label,
+  name,
+  onPress,
+  color = '#fff',
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  /** What the button does, when the label is only a count. */
+  name?: string;
+  onPress: () => void;
+  color?: string;
+}) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={{ alignItems: 'center', gap: 2 }} hitSlop={6}>
+    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onPress} style={{ alignItems: 'center', gap: 2 }} hitSlop={6}>
       <Ionicons name={icon} size={32} color={color} />
       <Text style={styles.railText}>{label}</Text>
     </Pressable>
@@ -225,5 +251,5 @@ const styles = themed(() => ({
   buyText: { color: '#fff', fontWeight: '800', fontSize: 13 },
   track: { height: 2, backgroundColor: 'rgba(255,255,255,0.3)', borderRadius: 1, marginTop: 6, marginRight: -66 },
   fill: { height: 2, backgroundColor: '#fff', borderRadius: 1 },
-  cAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.faint, alignItems: 'center', justifyContent: 'center' },
+  cAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.neutral, alignItems: 'center', justifyContent: 'center' },
 }));

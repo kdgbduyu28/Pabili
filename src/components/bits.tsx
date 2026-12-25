@@ -6,6 +6,7 @@ import { Shop } from '../data/catalog';
 import { peso } from '../lib/format';
 import { tap } from '../lib/haptics';
 import { t } from '../i18n';
+import { choice, heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 
 export function ShopTag({ shop, style }: { shop: Shop; style?: StyleProp<ViewStyle> }) {
@@ -42,7 +43,7 @@ export function Tag({
 
 export function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View accessibilityRole="image" accessibilityLabel={t('Rated {n} out of 5', { n: rating })} style={{ flexDirection: 'row' }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Ionicons
           key={i}
@@ -58,7 +59,7 @@ export function Stars({ rating, size = 12 }: { rating: number; size?: number }) 
 export function Price({
   value,
   size = 16,
-  color = C.primary,
+  color = C.primaryText,
   style,
 }: {
   value: number;
@@ -75,7 +76,7 @@ export function Price({
   );
 }
 
-export function Checkbox({ checked, onPress, size = 20 }: { checked: boolean; onPress: () => void; size?: number }) {
+export function Checkbox({ checked, onPress, label, size = 20 }: { checked: boolean; onPress: () => void; label: string; size?: number }) {
   return (
     <Pressable
       hitSlop={10}
@@ -83,8 +84,8 @@ export function Checkbox({ checked, onPress, size = 20 }: { checked: boolean; on
         tap();
         onPress();
       }}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
+      {...choice('checkbox', checked)}
+      accessibilityLabel={label}
       style={[
         styles.check,
         { width: size, height: size, borderRadius: size / 2 },
@@ -96,12 +97,14 @@ export function Checkbox({ checked, onPress, size = 20 }: { checked: boolean; on
   );
 }
 
-export function QtyStepper({ value, onChange, max = 999 }: { value: number; onChange: (n: number) => void; max?: number }) {
+/** `name` says which product the buttons belong to when a screen has several steppers. */
+export function QtyStepper({ value, onChange, name, max = 999 }: { value: number; onChange: (n: number) => void; name?: string; max?: number }) {
+  const suffix = name ? `: ${name}` : '';
   return (
     <View style={styles.stepper}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('Decrease quantity')}
+        accessibilityLabel={t('Decrease quantity') + suffix}
         style={styles.stepBtn}
         disabled={value <= 1}
         onPress={() => {
@@ -111,10 +114,12 @@ export function QtyStepper({ value, onChange, max = 999 }: { value: number; onCh
       >
         <Ionicons name="remove" size={16} color={value <= 1 ? C.faint : C.text} />
       </Pressable>
-      <Text style={styles.stepVal}>{value}</Text>
+      <Text aria-live="polite" style={styles.stepVal}>
+        {value}
+      </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('Increase quantity')}
+        accessibilityLabel={t('Increase quantity') + suffix}
         style={styles.stepBtn}
         disabled={value >= max}
         onPress={() => {
@@ -143,15 +148,15 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
   const inner = (
     <View style={[styles.btnInner, small && styles.btnSmall]}>
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#fff' : C.primary} />
+        <ActivityIndicator color={variant === 'primary' ? '#fff' : C.primaryText} />
       ) : (
         <>
-          {icon && <Ionicons name={icon} size={small ? 14 : 18} color={variant === 'primary' ? '#fff' : C.primary} />}
+          {icon && <Ionicons name={icon} size={small ? 14 : 18} color={variant === 'primary' ? '#fff' : C.primaryText} />}
           <Text
             style={[
               styles.btnText,
               small && { fontSize: 13 },
-              { color: variant === 'primary' ? '#fff' : C.primary },
+              { color: variant === 'primary' ? '#fff' : C.primaryText },
             ]}
           >
             {title}
@@ -202,7 +207,7 @@ export function Row({
 }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
-      {icon && <Ionicons name={icon} size={20} color={C.primary} style={{ marginRight: 10 }} />}
+      {icon && <Ionicons name={icon} size={20} color={C.primaryText} style={{ marginRight: 10 }} />}
       <Text style={styles.rowTitle}>{title}</Text>
       {value ? (
         <Text style={[styles.rowValue, valueColor ? { color: valueColor } : null]} numberOfLines={1}>
@@ -228,9 +233,9 @@ export function EmptyState({
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Ionicons name={icon} size={44} color={C.primary} />
+        <Ionicons name={icon} size={44} color={C.primaryText} />
       </View>
-      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text {...heading(2)} style={styles.emptyTitle}>{title}</Text>
       {subtitle && <Text style={styles.emptySub}>{subtitle}</Text>}
       {action}
     </View>
@@ -240,9 +245,16 @@ export function EmptyState({
 export function SectionTitle({ title, right, onPress }: { title: string; right?: string; onPress?: () => void }) {
   return (
     <View style={styles.sectionTitle}>
-      <Text style={styles.sectionText}>{title}</Text>
+      <Text {...heading(2)} style={styles.sectionText}>{title}</Text>
       {right && (
-        <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${right}: ${title}`}
+          disabled={!onPress}
+          onPress={onPress}
+          hitSlop={8}
+          style={{ flexDirection: 'row', alignItems: 'center' }}
+        >
           <Text style={{ color: C.muted, fontSize: 13 }}>{right}</Text>
           <Ionicons name="chevron-forward" size={14} color={C.muted} />
         </Pressable>
@@ -254,7 +266,7 @@ export function SectionTitle({ title, right, onPress }: { title: string; right?:
 const styles = themed(() => ({
   tag: { borderRadius: 2, paddingHorizontal: 4, paddingVertical: 1, borderWidth: StyleSheet.hairlineWidth, alignSelf: 'flex-start' },
   tagText: { fontSize: 10, fontWeight: '700' },
-  check: { borderWidth: 1.5, borderColor: '#C4C4CC', alignItems: 'center', justifyContent: 'center', backgroundColor: C.card },
+  check: { borderWidth: 1.5, borderColor: C.faint, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card },
   stepper: { flexDirection: 'row', borderWidth: 1, borderColor: C.line, borderRadius: R.sm, alignItems: 'center' },
   stepBtn: { width: 30, height: 28, alignItems: 'center', justifyContent: 'center' },
   stepVal: {

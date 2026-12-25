@@ -93,7 +93,7 @@ export function ParcelMap({ orderId, progress, etaMs, outForDelivery }: { orderI
         )}
       </View>
       <View style={styles.eta}>
-        <Ionicons name={outForDelivery ? 'bicycle' : 'business-outline'} size={16} color={C.ship} />
+        <Ionicons name={outForDelivery ? 'bicycle' : 'business-outline'} size={16} color={C.shipText} />
         <Text style={styles.etaText}>
           {outForDelivery ? t('Rider is on the way · arriving in about {n} min', { n: mins }) : t('Heading to the sorting hub · delivery in about {n} min', { n: mins })}
         </Text>
@@ -106,7 +106,7 @@ const styles = themed(() => ({
   wrap: { gap: 8 },
   pin: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   rider: { position: 'absolute', width: 32, height: 32, borderRadius: 16, backgroundColor: C.ship, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
-  label: { position: 'absolute', fontSize: 10, color: C.muted, fontWeight: '600' },
+  label: { position: 'absolute', fontSize: 10, color: '#52525B', fontWeight: '600' },
   eta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  etaText: { fontSize: 12, color: C.ship, fontWeight: '600', flex: 1 },
+  etaText: { fontSize: 12, color: C.shipText, fontWeight: '600', flex: 1 },
 }));

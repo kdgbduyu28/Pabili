@@ -23,7 +23,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: C.primary,
+        tabBarActiveTintColor: C.primaryText,
         tabBarInactiveTintColor: C.muted,
         // The default 48px web bar clips label descenders; leave room for icon,
         // label and the home-indicator area.
@@ -38,6 +38,7 @@ export default function TabLayout() {
         name="notifications"
         options={{
           title: t('Notifications'),
+          tabBarAccessibilityLabel: unread ? t('Alerts, {n} new', { n: unread }) : t('Alerts'),
           tabBarLabel: t('Alerts'),
           tabBarIcon: icon('notifications', 'notifications-outline'),
           tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
@@ -48,6 +49,7 @@ export default function TabLayout() {
         name="cart"
         options={{
           title: t('Cart'),
+          tabBarAccessibilityLabel: t('Cart, {n} items', { n: count }),
           tabBarIcon: icon('cart', 'cart-outline'),
           tabBarBadge: count > 0 ? (count > 99 ? '99+' : count) : undefined,
           tabBarBadgeStyle: { backgroundColor: C.primary, fontSize: 10 },

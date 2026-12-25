@@ -11,6 +11,7 @@ import { getProduct, variantLabel } from '../../data/catalog';
 import { success, tap } from '../../lib/haptics';
 import { COINS_PER_REVIEW, Review, useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
+import { choice } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -87,8 +88,8 @@ export default function Rate() {
                   </View>
                   {done && (
                     <View style={styles.rated}>
-                      <Ionicons name="checkmark-circle" size={16} color={C.success} />
-                      <Text style={{ color: C.success, fontSize: 12, fontWeight: '600' }}>{t("Rated")}</Text>
+                      <Ionicons name="checkmark-circle" size={16} color={C.successText} />
+                      <Text style={{ color: C.successText, fontSize: 12, fontWeight: '600' }}>{t("Rated")}</Text>
                     </View>
                   )}
                 </View>
@@ -97,9 +98,8 @@ export default function Rate() {
                     <View style={styles.stars}>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Pressable
-                          accessibilityRole="button"
+                          {...choice('radio', d.rating === n)}
                           accessibilityLabel={t('{n} stars', { n })}
-                          accessibilityState={{ selected: d.rating >= n }}
                           key={n}
                           hitSlop={4}
                           onPress={() => {
@@ -117,7 +117,7 @@ export default function Rate() {
                         const on = d.tags.includes(tag);
                         return (
                           <Pressable
-                            accessibilityRole="button"
+                            {...choice('checkbox', on)}
                             key={tag}
                             onPress={() => {
                               tap();
@@ -125,7 +125,7 @@ export default function Rate() {
                             }}
                             style={[styles.tag, on && styles.tagOn]}
                           >
-                            <Text style={[styles.tagText, on && { color: C.primary }]}>{t(tag)}</Text>
+                            <Text style={[styles.tagText, on && { color: C.primaryText, fontWeight: '700' }]}>{t(tag)}</Text>
                           </Pressable>
                         );
                       })}
@@ -133,6 +133,7 @@ export default function Rate() {
                     <TextInput
                       value={d.text}
                       onChangeText={(text) => update(l.key, { text })}
+                      accessibilityLabel={t("Share more about the product (optional)")}
                       placeholder={t("Share more about the product (optional)")}
                       placeholderTextColor={C.faint}
                       multiline
@@ -166,7 +167,7 @@ const styles = themed(() => ({
   small: { fontSize: 12, color: C.muted, marginTop: 2 },
   rated: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   stars: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  word: { marginLeft: 8, color: C.preferred, fontWeight: '600' },
+  word: { marginLeft: 8, color: C.preferredText, fontWeight: '600' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: { borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6 },
   tagOn: { borderColor: C.primary, backgroundColor: C.primarySoft },

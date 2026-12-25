@@ -20,7 +20,9 @@ export default function Addresses() {
       <Header title={t('My Addresses')} />
       <ScrollView>
         <Wrap style={{ maxWidth: 640 }}>
-          <Text style={styles.section}>{t('Address')}</Text>
+          <Text style={styles.section}>
+            {t('This is only used to make the checkout feel real. It stays on this device and nothing is ever shipped.')}
+          </Text>
           {book.map((a) => (
             <AddressCard
               key={a.id}
@@ -31,7 +33,7 @@ export default function Addresses() {
             />
           ))}
           <Pressable accessibilityRole="button" style={styles.add} onPress={() => router.push('/address/edit')}>
-            <Ionicons name="add-circle-outline" size={20} color={C.primary} />
+            <Ionicons name="add-circle-outline" size={20} color={C.primaryText} />
             <Text style={styles.addText}>{t('Add a new address')}</Text>
           </Pressable>
         </Wrap>
@@ -42,7 +44,7 @@ export default function Addresses() {
 
 const styles = themed(() => ({
   section: { fontSize: 13, color: C.muted, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 8 },
-  edit: { color: C.primary, fontSize: 13, fontWeight: '600' },
+  edit: { color: C.primaryText, fontSize: 13, fontWeight: '600' },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.card, padding: 16, marginTop: 8 },
-  addText: { color: C.primary, fontSize: 14, fontWeight: '600' },
+  addText: { color: C.primaryText, fontSize: 14, fontWeight: '600' },
 }));

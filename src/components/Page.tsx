@@ -2,16 +2,17 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ReactNode } from 'react';
-import { LayoutChangeEvent, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { heading } from '../lib/a11y';
 import { C, MAX_WIDTH, themed } from '../theme';
 import { CartButton } from './CartButton';
 import { t } from '../i18n';
 
 /** Centers content and caps its width so desktop web doesn't stretch edge to edge. */
-export function Wrap({ children, style, onLayout }: { children: ReactNode; style?: StyleProp<ViewStyle>; onLayout?: (e: LayoutChangeEvent) => void }) {
+export function Wrap({ children, style, ...rest }: ViewProps) {
   return (
-    <View style={[styles.wrap, style]} onLayout={onLayout}>
+    <View {...rest} style={[styles.wrap, style]}>
       {children}
     </View>
   );
@@ -29,13 +30,13 @@ export function Header({ title, right, cart }: { title: string; right?: ReactNod
     <View style={[styles.header, { paddingTop: insets.top }]}>
       <Wrap style={styles.headerRow}>
         <Pressable accessibilityRole="button" onPress={back} hitSlop={10} style={styles.backBtn} accessibilityLabel={t("Back")}>
-          <Ionicons name="arrow-back" size={24} color={C.primary} />
+          <Ionicons name="arrow-back" size={24} color={C.primaryText} />
         </Pressable>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text {...heading(1)} style={styles.title} numberOfLines={1}>
           {title}
         </Text>
         {right}
-        {cart && <CartButton color={C.primary} />}
+        {cart && <CartButton color={C.primaryText} />}
       </Wrap>
     </View>
   );
@@ -52,10 +53,10 @@ export function SearchHeader({ placeholder, showBack }: { placeholder?: string; 
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
         )}
-        <Pressable accessibilityRole="button" style={styles.searchPill} onPress={() => router.push('/search')}>
-          <Ionicons name="search" size={18} color={C.primary} />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Search Pabili')} style={styles.searchPill} onPress={() => router.push('/search')}>
+          <Ionicons name="search" size={18} color={C.primaryText} />
           <Text style={styles.searchText} numberOfLines={1}>
-            {placeholder ?? 'Search Pabili'}
+            {placeholder ?? t('Search Pabili')}
           </Text>
         </Pressable>
         <CartButton />
@@ -81,5 +82,5 @@ const styles = themed(() => ({
     paddingHorizontal: 10,
     height: 38,
   },
-  searchText: { color: C.primary, fontSize: 14, flex: 1, opacity: 0.85 },
+  searchText: { color: C.primaryText, fontSize: 14, flex: 1 },
 }));

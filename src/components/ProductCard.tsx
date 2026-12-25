@@ -53,8 +53,8 @@ export const ProductCard = memo(function ProductCard({ product: p, width, now }:
           {p.title}
         </Text>
         <View style={styles.badges}>
-          {p.freeShipping && <Tag text="Free Shipping" color={C.ship} bg={C.shipBg} />}
-          {p.cod && <Tag text="COD" color={C.primary} border={C.primary} />}
+          {p.freeShipping && <Tag text="Free Shipping" color={C.shipText} bg={C.shipBg} />}
+          {p.cod && <Tag text="COD" color={C.primaryText} border={C.primary} />}
           {isPreorder(p) && <Tag text="Pre-order" color={C.muted} border={C.faint} />}
           {mega ? (
             <Tag text="Mega" color="#fff" bg={C.primary} />
@@ -85,7 +85,7 @@ const styles = themed(() => ({
     paddingVertical: 3,
     borderBottomLeftRadius: R.md,
   },
-  discountText: { color: C.primary, fontSize: 12, fontWeight: '700' },
+  discountText: { color: C.mall, fontSize: 12, fontWeight: '700' },
   flashTag: {
     position: 'absolute',
     flexDirection: 'row',

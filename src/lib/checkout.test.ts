@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { PRODUCTS, Product, getShop } from '../data/catalog';
+import { PRODUCTS, Product, defaultVariant, getShop, variantMultiplier } from '../data/catalog';
 import { FREE_SHIP_MIN, VOUCHERS, bundleFor, shopVoucher } from '../data/promos';
-import { EXPRESS_FEE, Line, baseShipping, computeCheckout, groupByShop, voucherEligible } from './checkout';
+import { EXPRESS_FEE, Line, baseShipping, bestVoucher, computeCheckout, groupByShop, voucherEligible, voucherSaving } from './checkout';
 
 // Fixed clocks: an ordinary day, and the 10.10 mega sale day.
 const NORMAL = new Date(2026, 9, 7, 12).getTime();
@@ -164,5 +164,82 @@ describe('computeCheckout', () => {
   it('never lets the total go negative', () => {
     const s = computeCheckout([line(plain, 50)], { ...base, voucher: voucher('LATE50'), useCoins: true, coins: 1000 });
     expect(s.total).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('vouchers that would be wasted', () => {
+  const freeship = voucher('FREESHIP');
+
+  it('does not use up a shipping voucher when shipping is already free', () => {
+    const s = computeCheckout([line(freeShip, 200)], { ...base, voucher: freeship });
+    expect(s.voucher).toBeNull();
+    expect(s.shippingDiscount).toBe(s.shippingTotal);
+    expect(voucherSaving(freeship, [line(freeShip, 200)], base)).toBe(0);
+  });
+
+  it('still applies it to the express fee', () => {
+    const s = computeCheckout([line(freeShip, 200)], { ...base, voucher: freeship, express: { [freeShip.shopId]: true } });
+    expect(s.voucher?.id).toBe('FREESHIP');
+    expect(s.total).toBe(200);
+  });
+
+  it('never uses a voucher on a free Slash It prize', () => {
+    expect(computeCheckout([line(plain, 0)], { ...base, freeShipping: true, voucher: voucher('LATE50') }).voucher).toBeNull();
+  });
+});
+
+describe('bestVoucher', () => {
+  it('picks the one that saves the most on this order', () => {
+    const vs = [voucher('FREESHIP'), voucher('WELCOME100'), voucher('PABILI15')];
+    expect(bestVoucher(vs, [line(plain, 100)], base)?.id).toBe('FREESHIP');
+    expect(bestVoucher(vs, [line(plain, 400)], base)?.id).toBe('WELCOME100');
+    expect(bestVoucher(vs, [line(plain, 1200)], base)?.id).toBe('PABILI15');
+  });
+
+  it('skips vouchers that bundle deals and shop vouchers push below their minimum', () => {
+    const sv = shopVoucher(getShop(plain.shopId));
+    const vs = [voucher('WELCOME100'), voucher('LATE50')];
+    const lines = [line(plain, 300 + sv.value - 1)];
+    expect(bestVoucher(vs, lines, base)?.id).toBe('WELCOME100');
+    expect(bestVoucher(vs, lines, { ...base, shopVouchers: [plain.shopId] })?.id).toBe('LATE50');
+  });
+
+  it('returns nothing when no voucher helps', () => {
+    expect(bestVoucher([voucher('FREESHIP')], [line(freeShip, 200)], base)).toBeUndefined();
+  });
+});
+
+describe('totals', () => {
+  const other = find((p) => p.shopId !== plain.shopId && !p.freeShipping && !bundleFor(p));
+
+  it('adds up to whole pesos across every discount at once', () => {
+    const lines = [line(bundled, 333, 3), line(plain, 217), line(other, 155, 2)];
+    for (const v of VOUCHERS)
+      for (const now of [NORMAL, MEGA]) {
+        const s = computeCheckout(lines, { ...base, now, voucher: v, useCoins: true, coins: 73, shopVouchers: [bundled.shopId, plain.shopId, other.shopId], express: { [other.shopId]: true } });
+        expect(s.total).toBe(s.subtotal - s.shopVoucherDiscount + s.shippingTotal - s.shippingDiscount - s.voucherDiscount - s.coinsUsed);
+        expect(s.saved).toBe(s.originalSubtotal + s.shippingTotal - s.total);
+        expect(Number.isInteger(s.total)).toBe(true);
+        expect(s.shippingDiscount).toBeLessThanOrEqual(s.shippingTotal);
+      }
+  });
+
+  it('waives express on a Slash It prize in the shop breakdown too', () => {
+    const s = computeCheckout([line(plain, 0)], { ...base, freeShipping: true, express: { [plain.shopId]: true } });
+    expect(s.groups[0].shippingDiscount).toBe(s.groups[0].shippingFee);
+    expect(s.total).toBe(0);
+  });
+
+  it('leaves products that no longer exist out of every figure', () => {
+    const gone: Line = { key: 'gone|', productId: 'gone', variant: {}, qty: 4, unitPrice: 100, unitOriginal: 900 };
+    const s = computeCheckout([line(plain, 100), gone], base);
+    expect(s.itemCount).toBe(1);
+    expect(s.saved).toBe(100);
+  });
+});
+
+describe('defaultVariant', () => {
+  it('is always the option sold at the advertised price', () => {
+    for (const p of PRODUCTS) expect(variantMultiplier(p, defaultVariant(p))).toBe(1);
   });
 });

@@ -18,6 +18,7 @@ import { shareText } from '../lib/share';
 import { play } from '../lib/sound';
 import { SlashCut, useShop } from '../store/useShop';
 import { toast } from '../store/useUi';
+import { heading, progress } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -95,7 +96,7 @@ export default function Slash() {
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </Pressable>
           <Ionicons name="cut" size={20} color="#fff" style={{ marginLeft: 12 }} />
-          <Text style={styles.headTitle}>{t("Slash It!")}</Text>
+          <Text {...heading(1)} style={styles.headTitle}>{t("Slash It!")}</Text>
         </Wrap>
       </LinearGradient>
 
@@ -123,7 +124,7 @@ export default function Slash() {
                     </View>
                   </View>
                 </View>
-                <View style={styles.track}>
+                <View {...progress(t('Slashed so far'), 1 - remaining / active.start)} style={styles.track}>
                   <LinearGradient
                     colors={C.grad}
                     start={{ x: 0, y: 0 }}
@@ -155,7 +156,7 @@ export default function Slash() {
                         <Text style={{ fontSize: 13, color: C.text }}>{c.name === 'You' ? 'You' : c.name} slashed</Text>
                         <Text style={styles.small}>{dateTime(c.at)}</Text>
                       </View>
-                      <Text style={{ color: C.primary, fontWeight: '700' }}>-{peso(c.amount)}</Text>
+                      <Text style={{ color: C.primaryText, fontWeight: '700' }}>-{peso(c.amount)}</Text>
                     </Animated.View>
                   ))}
               </View>
@@ -167,7 +168,7 @@ export default function Slash() {
                 <Text style={[styles.small, { textAlign: 'center' }]}>
                   {t("Pick an item and slash the price. Invite friends to slash more. Hit ₱0 within 24 hours and it's yours, shipping included.")}
                 </Text>
-                {slash?.claimedAt && <Text style={{ color: C.success, fontWeight: '600', marginTop: 4 }}>{t("Your last slash prize is on its way!")}</Text>}
+                {slash?.claimedAt && <Text style={{ color: C.successText, fontWeight: '600', marginTop: 4 }}>{t("Your last slash prize is on its way!")}</Text>}
               </View>
               {picks.map((p) => (
                 <View key={p.id} style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
@@ -177,7 +178,7 @@ export default function Slash() {
                       {p.title}
                     </Text>
                     <Text style={styles.small}>
-                      <Text style={{ textDecorationLine: 'line-through' }}>{peso(p.price)}</Text> → <Text style={{ color: C.primary, fontWeight: '700' }}>₱0</Text>
+                      <Text style={{ textDecorationLine: 'line-through' }}>{peso(p.price)}</Text> → <Text style={{ color: C.primaryText, fontWeight: '700' }}>₱0</Text>
                     </Text>
                   </View>
                   <Button title={t("Slash")} small icon="cut" onPress={() => start(p.id)} />

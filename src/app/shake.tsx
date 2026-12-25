@@ -11,6 +11,7 @@ import { todayKey } from '../lib/format';
 import { bump, success } from '../lib/haptics';
 import { play } from '../lib/sound';
 import { useShop } from '../store/useShop';
+import { heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -80,7 +81,7 @@ export default function Shake() {
         </Pressable>
       </Wrap>
       <Wrap style={{ flex: 1, alignItems: 'center', paddingHorizontal: 20 }}>
-        <Text style={styles.title}>{t("Shake It!")}</Text>
+        <Text {...heading(1)} style={styles.title}>{t("Shake It!")}</Text>
         <Text style={styles.sub}>
           {left > 0 ? t(sensor ? 'Shake your phone to win coins or vouchers · {n} left today' : 'Tap the gift to win coins or vouchers · {n} left today', { n: left }) : t('No shakes left today. Come back tomorrow!')}
         </Text>
@@ -93,7 +94,7 @@ export default function Shake() {
 
         {reward && (
           <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.result}>
-            {reward.coins ? <Coin size={36} /> : <Ionicons name="ticket" size={36} color={C.primary} />}
+            {reward.coins ? <Coin size={36} /> : <Ionicons name="ticket" size={36} color={C.primaryText} />}
             <Text style={styles.resultTitle}>{t('You got {prize}!', { prize: t(reward.label) })}</Text>
             <Text style={styles.resultSub}>{reward.voucher ? t('Find it in My Vouchers. It applies at checkout.') : t('Added to your Pabili Coins.')}</Text>
           </Animated.View>

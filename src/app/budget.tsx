@@ -9,6 +9,7 @@ import { dateTime, peso } from '../lib/format';
 import { success, tap } from '../lib/haptics';
 import { useShop } from '../store/useShop';
 import { toast } from '../store/useUi';
+import { choice, progress } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -57,10 +58,10 @@ export default function Budget() {
             </Text>
             {status && (
               <>
-                <View style={styles.track}>
+                <View {...progress(t('Monthly Budget'), status.pct)} style={styles.track}>
                   <LinearGradient colors={barColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.fill, { width: `${fill}%` }]} />
                 </View>
-                <Text style={[styles.small, status.level === 'over' && { color: C.mall, fontWeight: '600' }]}>
+                <Text style={[styles.small, status.level === 'over' && { color: C.primaryText, fontWeight: '600' }]}>
                   {status.level === 'over'
                     ? t('{amount} over budget', { amount: peso(-status.left) })
                     : t('{amount} left this month', { amount: peso(status.left) })}
@@ -85,7 +86,7 @@ export default function Budget() {
               const on = Number(amount) === p;
               return (
                 <Pressable
-                  accessibilityRole="button"
+                  {...choice('radio', on)}
                   key={p}
                   onPress={() => {
                     tap();
@@ -93,7 +94,7 @@ export default function Budget() {
                   }}
                   style={[styles.preset, on && styles.presetOn]}
                 >
-                  <Text style={[styles.presetText, on && { color: C.primary }]}>{peso(p)}</Text>
+                  <Text style={[styles.presetText, on && { color: C.primaryText }]}>{peso(p)}</Text>
                 </Pressable>
               );
             })}
@@ -103,6 +104,7 @@ export default function Budget() {
             <TextInput
               value={amount}
               onChangeText={(v) => setAmount(v.replace(/\D/g, ''))}
+              accessibilityLabel={t('Budget per month (₱)')}
               placeholder="5000"
               placeholderTextColor={C.faint}
               keyboardType="number-pad"

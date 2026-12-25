@@ -65,5 +65,5 @@ const styles = themed(() => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   name: { fontSize: 14, fontWeight: '700', color: C.text },
   meta: { fontSize: 11, color: C.muted },
-  visit: { color: C.primary, fontWeight: '600', fontSize: 13 },
+  visit: { color: C.primaryText, fontWeight: '600', fontSize: 13 },
 }));

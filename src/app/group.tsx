@@ -49,7 +49,6 @@ export default function Group() {
   const checkout = () => {
     if (!active || !product) return;
     const v = defaultVariant(product);
-    useShop.getState().bumpStat('groupBuys');
     useShop
       .getState()
       .startCheckout([{ key: `${product.id}|${variantLabel(v)}`, productId: product.id, variant: v, qty: 1, unitPrice: active.price, unitOriginal: product.originalPrice }], false, { group: true });
@@ -85,7 +84,7 @@ export default function Group() {
                         {m ? <Text style={styles.seatText}>{m.name === 'You' ? 'ME' : m.name.replace(/[^A-Za-z ]/g, '').split(' ').pop()![0]?.toUpperCase()}</Text> : <Ionicons name="add" size={20} color={C.faint} />}
                       </View>
                       <Text numberOfLines={1} style={styles.seatName}>
-                        {m ? m.name : 'Waiting'}
+                        {m ? m.name : t('Waiting')}
                       </Text>
                     </View>
                   );
@@ -98,7 +97,7 @@ export default function Group() {
             </View>
           ) : (
             <View style={[styles.card, { alignItems: 'center' }]}>
-              <Ionicons name="people" size={34} color={C.primary} />
+              <Ionicons name="people" size={34} color={C.primaryText} />
               <Text style={styles.cardTitle}>{t("Shop together, pay less")}</Text>
               <Text style={[styles.small, { textAlign: 'center' }]}>
                 {t('Start a group and fill every seat within 24 hours to unlock the group price.')} {group?.claimedAt ? t('Your last group order is on its way!') : ''}

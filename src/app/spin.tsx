@@ -13,6 +13,7 @@ import { todayKey } from '../lib/format';
 import { play } from '../lib/sound';
 import { useShop } from '../store/useShop';
 import { toast } from '../store/useUi';
+import { heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -116,7 +117,7 @@ export default function Spin() {
           </View>
         </Wrap>
         <Wrap style={{ alignItems: 'center', paddingHorizontal: 16 }}>
-          <Text style={styles.title}>{t("Spin & Win")}</Text>
+          <Text {...heading(1)} style={styles.title}>{t("Spin & Win")}</Text>
           <Text style={styles.sub}>
             {freeLeft > 0 ? t(freeLeft > 1 ? '{n} free spins left today' : '{n} free spin left today', { n: freeLeft }) : t('Extra spins cost {n} coins', { n: EXTRA_SPIN_COST })}
           </Text>
@@ -154,8 +155,8 @@ export default function Spin() {
           </View>
 
           {result && (
-            <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.result}>
-              {result.coins ? <Coin size={36} /> : <Ionicons name={result.voucher ? 'ticket' : 'sad-outline'} size={36} color={C.primary} />}
+            <Animated.View accessibilityRole="alert" entering={ZoomIn.springify().damping(12)} style={styles.result}>
+              {result.coins ? <Coin size={36} /> : <Ionicons name={result.voucher ? 'ticket' : 'sad-outline'} size={36} color={C.primaryText} />}
               <Text style={styles.resultTitle}>
                 {result.coins ? t('+{n} Pabili Coins!', { n: result.coins }) : result.voucher ? t('You won {prize}!', { prize: t(result.label) }) : t('So close!')}
               </Text>
@@ -193,5 +194,5 @@ const styles = themed(() => ({
   resultSub: { fontSize: 12, color: C.muted, textAlign: 'center' },
   spinBtn: { backgroundColor: '#FACC15', borderRadius: R.pill, paddingHorizontal: 40, paddingVertical: 14, marginTop: 24 },
   spinBtnText: { color: '#7C2D12', fontWeight: '900', fontSize: 16 },
-  note: { color: '#fff', opacity: 0.7, fontSize: 11, marginTop: 14, textAlign: 'center' },
+  note: { color: '#fff', fontSize: 11, marginTop: 14, textAlign: 'center' },
 }));

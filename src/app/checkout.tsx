@@ -12,14 +12,16 @@ import { Header, Wrap } from '../components/Page';
 import { ProductImage } from '../components/ProductImage';
 import { Sheet } from '../components/Sheet';
 import { variantLabel } from '../data/catalog';
-import { VOUCHERS, Voucher } from '../data/promos';
-import { EXPRESS_FEE, computeCheckout, deliveryDays, voucherEligible } from '../lib/checkout';
+import { VOUCHERS } from '../data/promos';
+import { EXPRESS_FEE, bestVoucher, computeCheckout, deliveryDays, voucherEligible, voucherSaving } from '../lib/checkout';
 import { checkBudget, monthSpent } from '../lib/budget';
 import { deliveryWindow, peso } from '../lib/format';
 import { success, tap } from '../lib/haptics';
 import { WRAPS } from '../data/extras';
 import { play } from '../lib/sound';
-import { Gift, addressBook, defaultAddress, plainAddress, useShop } from '../store/useShop';
+import { Gift, PATIENCE_COINS, addressBook, defaultAddress, plainAddress, useShop } from '../store/useShop';
+import { toast } from '../store/useUi';
+import { choice, heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -56,10 +58,11 @@ export default function Checkout() {
   const [gift, setGift] = useState<Gift>({ to: '', message: '', wrap: WRAPS[0].id });
 
   const lines = draft?.lines ?? [];
-  const rawSubtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   const myVouchers = VOUCHERS.filter((v) => claimed.includes(v.id));
   const slash = !!draft?.slash;
-  const [voucherId, setVoucherId] = useState<string | null>(() => (slash ? null : (bestVoucher(myVouchers, rawSubtotal)?.id ?? null)));
+  const patience = !!draft?.patience;
+  const voucherOpts = { coins, express, shopVouchers, freeShipping: slash };
+  const [voucherId, setVoucherId] = useState<string | null>(() => bestVoucher(myVouchers, lines, voucherOpts)?.id ?? null);
   const voucher = myVouchers.find((v) => v.id === voucherId) ?? null;
 
   const sum = useMemo(
@@ -83,6 +86,7 @@ export default function Checkout() {
         gift: gifting ? { ...gift, to: gift.to.trim() || t('Someone special'), message: gift.message.trim() } : undefined,
       });
       if (gifting) useShop.getState().bumpStat('gifts');
+      if (patience) toast('Patience bonus: +10 Pabili Coins', 'coin');
       play('chaching');
       success();
       router.replace(`/order/${order.id}?celebrate=1`);
@@ -103,8 +107,8 @@ export default function Checkout() {
             </LinearGradient>
           )}
           {budget !== null && <BudgetNote budget={budget} spent={monthSpent(orders)} adding={sum.total} />}
-          <Pressable accessibilityRole="button" style={styles.address} onPress={() => setAddrOpen(true)} accessibilityLabel={t('Change delivery address')}>
-            <Ionicons name="location-outline" size={20} color={C.primary} />
+          <Pressable accessibilityRole="button" style={styles.address} onPress={() => setAddrOpen(true)} accessibilityLabel={`${t('Change delivery address')}: ${shipTo.name}, ${shipTo.line1}, ${shipTo.city}`}>
+            <Ionicons name="location-outline" size={20} color={C.primaryText} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ color: C.text, fontSize: 14 }}>
                 <Text style={{ fontWeight: '600' }}>{shipTo.name}</Text> <Text style={{ color: C.muted }}>{shipTo.phone}</Text>
@@ -122,7 +126,7 @@ export default function Checkout() {
               <View key={g.shop.id} style={styles.card}>
                 <View style={styles.shopRow}>
                   <ShopTag shop={g.shop} />
-                  <Text style={{ fontWeight: '600', color: C.text }}>{g.shop.name}</Text>
+                  <Text {...heading(2)} style={{ fontWeight: '600', color: C.text }}>{g.shop.name}</Text>
                 </View>
                 {g.lines.map((l) => (
                   <View key={l.key} style={styles.item}>
@@ -144,14 +148,15 @@ export default function Checkout() {
                 ))}
                 {g.shopVoucherDiscount > 0 && (
                   <View style={styles.msgRow}>
-                    <Ionicons name="pricetag-outline" size={16} color={C.primary} />
+                    <Ionicons name="pricetag-outline" size={16} color={C.primaryText} />
                     <Text style={{ flex: 1, fontSize: 13, color: C.text }}>{t("Shop Voucher")}</Text>
-                    <Text style={{ fontSize: 13, color: C.primary }}>-{peso(g.shopVoucherDiscount)}</Text>
+                    <Text style={{ fontSize: 13, color: C.primaryText }}>-{peso(g.shopVoucherDiscount)}</Text>
                   </View>
                 )}
                 <View style={styles.msgRow}>
                   <Text style={{ fontSize: 13, color: C.text }}>{t("Message for Seller")}</Text>
                   <TextInput
+                    accessibilityLabel={t('Message for {shop}', { shop: g.shop.name })}
                     placeholder={t("Please leave a message")}
                     placeholderTextColor={C.faint}
                     value={messages[g.shop.id] ?? ''}
@@ -168,39 +173,39 @@ export default function Checkout() {
                   }}
                 >
                   <View style={{ flex: 1, gap: 3 }}>
-                    <Text style={{ fontSize: 13, color: C.ship, fontWeight: '600' }}>
-                      Shipping Option: {g.express ? t("Express") : t("Standard Local")}
+                    <Text style={{ fontSize: 13, color: C.shipText, fontWeight: '600' }}>
+                      {t('Shipping Option:')} {g.express ? t("Express") : t("Standard Local")}
                     </Text>
                     <Text style={styles.small}>{t('Get by {date}', { date: deliveryWindow(d1, d2) })}</Text>
-                    {g.freeShip === 'threshold' && <Text style={[styles.small, { color: C.ship }]}>{t('Free shipping unlocked: you spent ₱499+ in this shop')}</Text>}
+                    {g.freeShip === 'threshold' && <Text style={[styles.small, { color: C.shipText }]}>{t('Free shipping unlocked: you spent ₱499+ in this shop')}</Text>}
                     {!g.freeShip && !slash && (
-                      <Text style={[styles.small, { color: C.preferred }]}>{t('Add {amount} more from this shop for free shipping', { amount: peso(g.freeShipGap) })}</Text>
+                      <Text style={[styles.small, { color: C.preferredText }]}>{t('Add {amount} more from this shop for free shipping', { amount: peso(g.freeShipGap) })}</Text>
                     )}
-                    <Text style={[styles.small, { color: C.ship }]}>{t('Tap to switch to {option}', { option: g.express ? t('Standard') : t('Express (+{fee})', { fee: peso(EXPRESS_FEE) }) })}</Text>
+                    <Text style={[styles.small, { color: C.shipText }]}>{t('Tap to switch to {option}', { option: g.express ? t('Standard') : t('Express (+{fee})', { fee: peso(EXPRESS_FEE) }) })}</Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
                     {g.shippingDiscount > 0 && <Text style={styles.strike}>{peso(g.shippingFee)}</Text>}
                     <Text style={{ fontSize: 13, color: C.text }}>
-                      {g.shippingDiscount >= g.shippingFee ? 'FREE' : peso(g.shippingFee - g.shippingDiscount)}
+                      {g.shippingDiscount >= g.shippingFee ? t('FREE') : peso(g.shippingFee - g.shippingDiscount)}
                     </Text>
                   </View>
                 </Pressable>
                 <View style={styles.subtotal}>
                   <Text style={styles.small}>
-                    Order Total ({g.lines.reduce((s, l) => s + l.qty, 0)} item{g.lines.length > 1 ? 's' : ''}):
+                    Order Total ({g.lines.reduce((s, l) => s + l.qty, 0)} item{g.lines.reduce((s, l) => s + l.qty, 0) > 1 ? 's' : ''}):
                   </Text>
-                  <Price value={g.subtotal - g.shopVoucherDiscount + g.shippingFee - (slash ? g.shippingFee : g.shippingDiscount)} size={15} />
+                  <Price value={g.subtotal - g.shopVoucherDiscount + g.shippingFee - g.shippingDiscount} size={15} />
                 </View>
               </View>
             );
           })}
 
           <View style={styles.card}>
-            <Pressable accessibilityRole="button" style={styles.optRow} onPress={() => setVoucherOpen((o) => !o)}>
-              <Ionicons name="ticket-outline" size={20} color={C.primary} />
+            <Pressable accessibilityRole="button" aria-expanded={voucherOpen} style={styles.optRow} onPress={() => setVoucherOpen((o) => !o)}>
+              <Ionicons name="ticket-outline" size={20} color={C.primaryText} />
               <Text style={styles.optTitle}>{t("Pabili Voucher")}</Text>
-              <Text style={[styles.small, sum.voucher && { color: C.primary }]}>
-                {sum.voucher ? sum.voucher.title : myVouchers.length ? t('Select voucher') : t('No vouchers claimed')}
+              <Text style={[styles.small, sum.voucher && { color: C.primaryText }]}>
+                {sum.voucher ? t(sum.voucher.title) : myVouchers.length ? t('Select voucher') : t('No vouchers claimed')}
               </Text>
               <Ionicons name={voucherOpen ? 'chevron-up' : 'chevron-down'} size={16} color={C.faint} />
             </Pressable>
@@ -208,15 +213,16 @@ export default function Checkout() {
               <Animated.View entering={FadeIn} style={{ paddingHorizontal: 12, paddingBottom: 12, gap: 8 }}>
                 {myVouchers.length === 0 && (
                   <Pressable accessibilityRole="button" onPress={() => router.push('/vouchers')}>
-                    <Text style={{ color: C.primary, fontSize: 13 }}>{t("Claim vouchers first ›")}</Text>
+                    <Text style={{ color: C.primaryText, fontSize: 13 }}>{t("Claim vouchers first ›")}</Text>
                   </Pressable>
                 )}
                 {myVouchers.map((v) => {
-                  const ok = !slash && voucherEligible(v, sum.subtotal - sum.shopVoucherDiscount);
-                  const on = voucherId === v.id;
+                  const eligible = !slash && voucherEligible(v, sum.subtotal - sum.shopVoucherDiscount);
+                  const ok = eligible && voucherSaving(v, lines, voucherOpts) > 0;
+                  const on = sum.voucher?.id === v.id;
                   return (
                     <Pressable
-                      accessibilityRole="button"
+                      {...choice('checkbox', on)}
                       key={v.id}
                       disabled={!ok}
                       onPress={() => {
@@ -225,20 +231,22 @@ export default function Checkout() {
                       }}
                       style={[styles.voucher, on && { borderColor: C.primary, backgroundColor: C.primarySoft }, !ok && { opacity: 0.45 }]}
                     >
-                      <Ionicons name={v.kind === 'shipping' ? 'car' : 'ticket'} size={22} color={v.kind === 'shipping' ? C.ship : C.primary} />
+                      <Ionicons name={v.kind === 'shipping' ? 'car' : 'ticket'} size={22} color={v.kind === 'shipping' ? C.shipText : C.primaryText} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontWeight: '700', color: C.text }}>{t(v.title)}</Text>
                         <Text style={styles.small}>
                           {ok
-                            ? v.subtitle
+                            ? t(v.subtitle)
                             : slash
                               ? t('Not needed, this order is free')
-                              : v.megaOnly && !sum.megaLive
+                              : eligible
+                                ? t('Shipping on this order is already free')
+                                : v.megaOnly && !sum.megaLive
                                 ? t('Usable on Mega Day only')
                                 : t('Spend {amount} more to use', { amount: peso(v.minSpend - (sum.subtotal - sum.shopVoucherDiscount)) })}
                         </Text>
                       </View>
-                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.primary : C.faint} />
+                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.primaryText : C.faint} />
                     </Pressable>
                   );
                 })}
@@ -247,10 +255,11 @@ export default function Checkout() {
             <View style={styles.optRow}>
               <Coin size={20} />
               <Text style={styles.optTitle}>
-                Use {Math.min(coins, Math.floor((sum.total + sum.coinsUsed) * 0.5))} Pabili Coins
+                {t('Use {n} Pabili Coins', { n: Math.min(coins, Math.floor((sum.total + sum.coinsUsed) * 0.5)) })}
               </Text>
-              <Text style={styles.small}>[{coins} available]</Text>
+              <Text style={styles.small}>[{t('{n} available', { n: coins })}]</Text>
               <Switch
+                accessibilityLabel={t('Use Pabili Coins')}
                 value={useCoins}
                 onValueChange={(v) => {
                   tap();
@@ -265,9 +274,10 @@ export default function Checkout() {
 
           <View style={styles.card}>
             <View style={styles.optRow}>
-              <Ionicons name="gift-outline" size={20} color={C.primary} />
+              <Ionicons name="gift-outline" size={20} color={C.primaryText} />
               <Text style={styles.optTitle}>{t("Send as a gift")}</Text>
               <Switch
+                accessibilityLabel={t('Send as a gift')}
                 value={gifting}
                 onValueChange={(v) => {
                   tap();
@@ -282,6 +292,8 @@ export default function Checkout() {
                 <TextInput
                   value={gift.to}
                   onChangeText={(to) => setGift((g) => ({ ...g, to }))}
+                  accessibilityLabel={t("Recipient's name")}
+                  autoComplete="off"
                   placeholder={t("Recipient's name")}
                   placeholderTextColor={C.faint}
                   style={styles.giftInput}
@@ -289,6 +301,7 @@ export default function Checkout() {
                 <TextInput
                   value={gift.message}
                   onChangeText={(message) => setGift((g) => ({ ...g, message }))}
+                  accessibilityLabel={t("Write a message for the gift card")}
                   placeholder={t("Write a message for the gift card")}
                   placeholderTextColor={C.faint}
                   multiline
@@ -298,7 +311,7 @@ export default function Checkout() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {WRAPS.map((w) => (
                     <Pressable
-                      accessibilityRole="button"
+                      {...choice('radio', gift.wrap === w.id)}
                       key={w.id}
                       onPress={() => {
                         tap();
@@ -309,22 +322,25 @@ export default function Checkout() {
                       <LinearGradient colors={w.colors} style={styles.wrapSwatch}>
                         <View style={[styles.wrapRibbon, { backgroundColor: w.ribbon }]} />
                       </LinearGradient>
-                      <Text style={{ fontSize: 12, color: C.text }}>{t(w.name)}</Text>
+                      <Text style={{ fontSize: 12, color: C.text, fontWeight: gift.wrap === w.id ? '700' : '400' }}>{t(w.name)}</Text>
                     </Pressable>
                   ))}
                 </View>
-                <Text style={styles.small}>{t("Free gift wrap. You'll get a link to send so they can unwrap it on their phone.")}</Text>
+                <Text style={styles.small}>{t("Free gift wrap. You'll get a link to send so they can unwrap it on their phone.")} {t('The name and message are part of that link, and nothing real is sent.')}</Text>
               </Animated.View>
             )}
           </View>
 
           <View style={styles.card}>
-            <Text style={[styles.optTitle, { padding: 12 }]}>{t("Payment Method")}</Text>
+            <Text {...heading(2)} style={[styles.optTitle, { padding: 12, paddingBottom: 4 }]}>{t("Payment Method")}</Text>
+            <Text style={[styles.small, { paddingHorizontal: 12, paddingBottom: 12 }]}>
+              {t('All of these are pretend and charge ₱0. Pabili never asks for card, bank or e-wallet details, so never type them here.')}
+            </Text>
             {PAYMENTS.map((p) => {
               const on = payment === p.id;
               return (
                 <Pressable
-                  accessibilityRole="button"
+                  {...choice('radio', on)}
                   key={p.id}
                   style={styles.payRow}
                   onPress={() => {
@@ -332,19 +348,19 @@ export default function Checkout() {
                     setPayment(p.id);
                   }}
                 >
-                  <Ionicons name={p.icon} size={22} color={C.primary} />
+                  <Ionicons name={p.icon} size={22} color={C.primaryText} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: C.text, fontSize: 14 }}>{t(p.name)}</Text>
                     <Text style={styles.small}>{t(p.note)}</Text>
                   </View>
-                  <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? C.primary : C.faint} />
+                  <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? C.primaryText : C.faint} />
                 </Pressable>
               );
             })}
           </View>
 
           <View style={[styles.card, { padding: 12, gap: 8 }]}>
-            <Text style={styles.optTitle}>{t("Payment Details")}</Text>
+            <Text {...heading(2)} style={styles.optTitle}>{t("Payment Details")}</Text>
             <Line label={t("Merchandise Subtotal")} value={peso(sum.subtotal + sum.bundleDiscount)} />
             {sum.bundleDiscount > 0 && <Line label={t("Bundle Deals")} value={`-${peso(sum.bundleDiscount)}`} accent />}
             {sum.shopVoucherDiscount > 0 && <Line label={t("Shop Vouchers")} value={`-${peso(sum.shopVoucherDiscount)}`} accent />}
@@ -358,7 +374,7 @@ export default function Checkout() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Coin size={14} />
-              <Text style={[styles.small, { color: C.coin }]}>{t("You'll earn {n} Pabili Coins with this order", { n: sum.coinsEarned })}</Text>
+              <Text style={[styles.small, { color: C.coinText }]}>{t("You'll earn {n} Pabili Coins with this order", { n: sum.coinsEarned + (patience ? PATIENCE_COINS : 0) })}</Text>
             </View>
           </View>
           <Text style={styles.disclaimer}>
@@ -370,10 +386,10 @@ export default function Checkout() {
       <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
         <Wrap style={styles.barRow}>
           <View style={{ flex: 1, alignItems: 'flex-end', marginRight: 12 }}>
-            <Text style={{ fontSize: 13, color: C.text }}>
-              Total Payment <Text style={{ color: C.primary, fontSize: 18, fontWeight: '700' }}>{peso(sum.total)}</Text>
+            <Text aria-live="polite" style={{ fontSize: 13, color: C.text }}>
+              {t('Total Payment')} <Text style={{ color: C.primaryText, fontSize: 18, fontWeight: '700' }}>{peso(sum.total)}</Text>
             </Text>
-            {sum.saved > 0 && <Text style={{ fontSize: 11, color: C.primary }}>{t('Saved {amount}', { amount: peso(sum.saved) })}</Text>}
+            {sum.saved > 0 && <Text style={{ fontSize: 11, color: C.primaryText }}>{t('Saved {amount}', { amount: peso(sum.saved) })}</Text>}
           </View>
           <Pressable accessibilityRole="button" onPress={place} style={styles.placeBtn}>
             <Text style={styles.placeText}>{t("Place Order")}</Text>
@@ -381,9 +397,9 @@ export default function Checkout() {
         </Wrap>
       </View>
 
-      <Sheet open={addrOpen} onClose={() => setAddrOpen(false)}>
+      <Sheet label={t('Select Address')} open={addrOpen} onClose={() => setAddrOpen(false)}>
         <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle}>{t('Select Address')}</Text>
+          <Text {...heading(2)} style={styles.sheetTitle}>{t('Select Address')}</Text>
           <Pressable accessibilityRole="button" onPress={() => setAddrOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
             <Ionicons name="close" size={22} color={C.muted} />
           </Pressable>
@@ -396,12 +412,13 @@ export default function Checkout() {
                 key={a.id}
                 address={a}
                 isDefault={a.id === def.id}
+                checked={on}
                 onPress={() => {
                   tap();
                   setShipToId(a.id);
                   setAddrOpen(false);
                 }}
-                left={<Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.primary : C.faint} />}
+                left={<Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? C.primaryText : C.faint} />}
               />
             );
           })}
@@ -414,14 +431,14 @@ export default function Checkout() {
             router.push('/address');
           }}
         >
-          <Ionicons name="add-circle-outline" size={18} color={C.primary} />
-          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('Add or edit addresses')}</Text>
+          <Ionicons name="add-circle-outline" size={18} color={C.primaryText} />
+          <Text style={{ color: C.primaryText, fontWeight: '600' }}>{t('Add or edit addresses')}</Text>
         </Pressable>
       </Sheet>
 
       {placing && (
         <Animated.View entering={FadeIn} style={styles.processing}>
-          <View style={styles.processingBox}>
+          <View accessibilityRole="alert" style={styles.processingBox}>
             <ActivityIndicator size="large" color="#fff" />
             <Text style={{ color: '#fff', marginTop: 12, textAlign: 'center' }}>{t("Processing your pretend payment…")}</Text>
           </View>
@@ -431,15 +448,9 @@ export default function Checkout() {
   );
 }
 
-function bestVoucher(vs: Voucher[], subtotal: number): Voucher | undefined {
-  const value = (v: Voucher) =>
-    v.kind === 'fixed' ? v.value : v.kind === 'percent' ? Math.min(v.cap ?? Infinity, (subtotal * v.value) / 100) : v.value * 0.5;
-  return vs.filter((v) => voucherEligible(v, subtotal)).sort((a, b) => value(b) - value(a))[0];
-}
-
 function BudgetNote({ budget, spent, adding }: { budget: number; spent: number; adding: number }) {
   const b = checkBudget(spent, budget, adding);
-  const tone = b.level === 'over' ? C.mall : b.level === 'near' ? C.coinText : C.muted;
+  const tone = b.level === 'over' ? C.primaryText : b.level === 'near' ? C.coinText : C.muted;
   return (
     <Pressable
       accessibilityRole="button"
@@ -462,7 +473,7 @@ function Line({ label, value, accent }: { label: string; value: string; accent?:
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Text style={styles.small}>{label}</Text>
-      <Text style={[styles.small, accent && { color: C.primary }]}>{value}</Text>
+      <Text style={[styles.small, accent && { color: C.primaryText }]}>{value}</Text>
     </View>
   );
 }
@@ -505,7 +516,7 @@ const styles = themed(() => ({
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
   promo: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10 },
   promoText: { color: '#fff', fontWeight: '700', fontSize: 13, flex: 1 },
-  deal: { fontSize: 11, color: C.primary },
+  deal: { fontSize: 11, color: C.primaryText },
   giftInput: { borderWidth: 1, borderColor: C.line, borderRadius: R.sm, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: C.text },
   wrapChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1.5, borderColor: C.line, borderRadius: R.pill, paddingRight: 10, padding: 3 },
   wrapSwatch: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

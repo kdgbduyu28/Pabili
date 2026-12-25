@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Href, router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Price, SectionTitle } from '../../components/bits';
 import { Countdown } from '../../components/Countdown';
 import { Coin, IconName } from '../../components/Icon';
@@ -13,11 +14,12 @@ import { ProductImage } from '../../components/ProductImage';
 import { CATEGORIES, PRODUCTS, Product, TRENDING, getProduct, shuffled } from '../../data/catalog';
 import { forYou } from '../../data/extras';
 import { BANNERS, SLOT_MS, flashDeals, flashProgress, megaInfo, slotStart } from '../../data/promos';
-import { todayKey } from '../../lib/format';
+import { peso, todayKey } from '../../lib/format';
 import { tap, success } from '../../lib/haptics';
 import { useMeasuredWidth, useNow } from '../../lib/hooks';
 import { useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
+import { heading } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -71,7 +73,7 @@ export default function Home() {
           <RecentlyViewed />
           <FollowedRow />
           <View style={styles.discoverHead}>
-            <Text style={styles.discoverText}>{interests?.length ? t("FOR YOU") : t("DAILY DISCOVER")}</Text>
+            <Text {...heading(2)} style={styles.discoverText}>{interests?.length ? t("FOR YOU") : t("DAILY DISCOVER")}</Text>
           </View>
           <ProductGrid products={feed.slice(0, shown)} keyPrefix="feed" />
           {shown >= feed.length && <Text style={styles.end}>{t("You've seen it all. Your wallet thanks you.")}</Text>}
@@ -87,7 +89,9 @@ function Banners() {
   const ref = useRef<ScrollView>(null);
   const [index, setIndex] = useState(0);
 
+  const still = useReducedMotion();
   useEffect(() => {
+    if (still) return;
     const t = setInterval(() => {
       setIndex((i) => {
         const next = (i + 1) % BANNERS.length;
@@ -96,7 +100,7 @@ function Banners() {
       });
     }, 4000);
     return () => clearInterval(t);
-  }, [w]);
+  }, [w, still]);
 
   return (
     <View style={{ margin: 8, borderRadius: R.md, overflow: 'hidden' }} onLayout={onLayout}>
@@ -166,7 +170,7 @@ function QuickActions() {
       {items.map((it) => (
         <Pressable accessibilityRole="button" key={it.label} style={styles.quickItem} onPress={it.onPress}>
           <View style={styles.quickIcon}>
-            {it.icon === 'coin' ? <Coin size={24} /> : <Ionicons name={it.icon} size={22} color={C.primary} />}
+            {it.icon === 'coin' ? <Coin size={24} /> : <Ionicons name={it.icon} size={22} color={C.primaryText} />}
           </View>
           <Text style={styles.quickLabel} numberOfLines={2}>
             {t(it.label)}
@@ -189,7 +193,7 @@ function Categories() {
             {col.map((c) => (
               <Pressable accessibilityRole="button" key={c.id} style={styles.cat} onPress={() => router.push(`/category/${c.id}`)}>
                 <View style={styles.catIcon}>
-                  <Ionicons name={c.icon} size={26} color={C.primary} />
+                  <Ionicons name={c.icon} size={26} color={C.primaryText} />
                 </View>
                 <Text style={styles.catLabel} numberOfLines={2}>
                   {t(c.name)}
@@ -274,7 +278,7 @@ function FlashStrip() {
     <View style={styles.card}>
       <Pressable accessibilityRole="button" style={styles.flashHead} onPress={() => router.push('/deals')}>
         <View style={styles.flashTitleRow}>
-          <Ionicons name="flash" size={18} color={C.primary} />
+          <Ionicons name="flash" size={18} color={C.primaryText} />
           <Text style={styles.flashTitle}>{t("FLASH SALE")}</Text>
         </View>
         <Countdown ms={start + SLOT_MS - now} />
@@ -288,6 +292,7 @@ function FlashStrip() {
             <Pressable
               accessibilityRole="button"
               key={d.product.id}
+              accessibilityLabel={`${d.product.title}, ${peso(d.flashPrice)}`}
               style={{ width: 112 }}
               onPress={() => {
                 tap();
@@ -342,17 +347,17 @@ const styles = themed(() => ({
   catLabel: { fontSize: 11, color: C.text, textAlign: 'center', minHeight: 28 },
   flashHead: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 },
   flashTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  flashTitle: { color: C.primary, fontWeight: '900', fontSize: 16, fontStyle: 'italic' },
+  flashTitle: { color: C.primaryText, fontWeight: '900', fontSize: 16, fontStyle: 'italic' },
   flashOff: { position: 'absolute', top: 0, right: 0, backgroundColor: '#FFE5E9', paddingHorizontal: 5, paddingVertical: 2, borderBottomLeftRadius: 6 },
-  flashOffText: { color: C.primary, fontWeight: '700', fontSize: 11 },
-  bar: { height: 16, borderRadius: 8, backgroundColor: C.primarySoft, marginTop: 4, justifyContent: 'center', overflow: 'hidden' },
+  flashOffText: { color: C.mall, fontWeight: '700', fontSize: 11 },
+  bar: { height: 16, borderRadius: 8, backgroundColor: C.mall, marginTop: 4, justifyContent: 'center', overflow: 'hidden' },
   barText: { color: '#fff', fontSize: 9, fontWeight: '800', textAlign: 'center' },
   mega: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 10 },
   megaLabel: { color: '#fff', fontSize: 30, fontWeight: '900', fontStyle: 'italic' },
   megaTitle: { color: '#fff', fontWeight: '900', fontSize: 14, letterSpacing: 1 },
   megaSub: { color: '#fff', fontSize: 11, opacity: 0.92 },
   discoverHead: { backgroundColor: C.card, borderBottomWidth: 3, borderColor: C.primary, paddingVertical: 12, alignItems: 'center' },
-  discoverText: { color: C.primary, fontWeight: '700', letterSpacing: 0.5 },
+  discoverText: { color: C.primaryText, fontWeight: '700', letterSpacing: 0.5 },
   end: { textAlign: 'center', color: C.muted, paddingVertical: 24 },
 }));
 

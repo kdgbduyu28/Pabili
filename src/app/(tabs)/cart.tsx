@@ -15,6 +15,7 @@ import { bump, success, tap } from '../../lib/haptics';
 import { useNow } from '../../lib/hooks';
 import { useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
+import { heading, progress } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -42,7 +43,8 @@ export default function Cart() {
   const selected = cart.filter((c) => c.selected);
   const allSelected = cart.length > 0 && selected.length === cart.length;
   // Same math as checkout (bundle deals included), before vouchers and shipping.
-  const total = groupByShop(selected, { now }).reduce((s, g) => s + g.subtotal, 0);
+  const selectedGroups = groupByShop(selected, { now });
+  const total = selectedGroups.reduce((s, g) => s + g.subtotal, 0);
   const saved = selected.reduce((s, c) => s + c.unitOriginal * c.qty, 0) - total;
 
   const unlockAt = settings.coolOff && selected.length ? Math.max(...selected.map((c) => c.addedAt)) + settings.coolOffMins * 60_000 : 0;
@@ -65,16 +67,12 @@ export default function Cart() {
       toast(t('Cooling off. Check out in {time}', { time: coolLabel }), 'hourglass');
       return;
     }
-    if (settings.coolOff) {
-      const s = useShop.getState();
-      s.addCoins(10);
-      s.bumpStat('patience');
-      toast('Patience bonus: +10 Pabili Coins', 'coin');
-    }
     bump();
     startCheckout(
       selected.map(({ selected: _s, addedAt: _a, was: _w, ...line }) => line),
       true,
+      // Paid when the order is placed, so going back and forth can't collect it twice.
+      { patience: settings.coolOff },
     );
     router.push('/checkout');
   };
@@ -83,7 +81,7 @@ export default function Cart() {
     <View style={{ flex: 1 }}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <Wrap style={styles.headerRow}>
-          <Text style={styles.headerTitle}>
+          <Text {...heading(1)} style={styles.headerTitle}>
             {t('Shopping Cart')} <Text style={{ color: C.muted, fontWeight: '400' }}>({cart.length})</Text>
           </Text>
           {cart.length > 0 && (
@@ -109,33 +107,35 @@ export default function Cart() {
             <>
               {settings.coolOff && selected.length > 0 && (
                 <View style={[styles.cool, !cooling && { backgroundColor: C.shipBg }]}>
-                  <Ionicons name={cooling ? 'hourglass-outline' : 'checkmark-circle'} size={18} color={cooling ? C.muted : C.ship} />
-                  <Text style={{ flex: 1, fontSize: 12, color: cooling ? C.text : C.ship }}>
+                  <Ionicons name={cooling ? 'hourglass-outline' : 'checkmark-circle'} size={18} color={cooling ? C.muted : C.shipText} />
+                  <Text style={{ flex: 1, fontSize: 12, color: cooling ? C.text : C.shipText }}>
                     {cooling
                       ? `Cool-off mode: checkout unlocks in ${coolLabel}. Still want it after? You'll get +10 coins.`
                       : 'Cool-off done! Check out now for a +10 coin patience bonus.'}
                   </Text>
                   <Pressable accessibilityRole="button" onPress={changeMind} hitSlop={6}>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: C.primary }}>{t("Changed my mind")}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: C.primaryText }}>{t("Changed my mind")}</Text>
                   </Pressable>
                 </View>
               )}
               <View style={styles.freeShip}>
-                <Ionicons name="car-outline" size={16} color={C.ship} />
-                <Text style={{ color: C.ship, fontSize: 12, flex: 1 }}>
+                <Ionicons name="car-outline" size={16} color={C.shipText} />
+                <Text style={{ color: C.shipText, fontSize: 12, flex: 1 }}>
                   {t('Claim the FREESHIP voucher to get up to ₱80 off shipping')}
                 </Text>
                 <Pressable accessibilityRole="button" onPress={() => router.push('/vouchers')}>
-                  <Text style={{ color: C.ship, fontSize: 12, fontWeight: '700' }}>{t("Claim ›")}</Text>
+                  <Text style={{ color: C.shipText, fontSize: 12, fontWeight: '700' }}>{t("Claim ›")}</Text>
                 </Pressable>
               </View>
               {groups.map((g) => {
                 const keys = g.lines.map((l) => l.key);
+                // Only ticked items count toward free shipping, as they will at checkout.
+                const ship = selectedGroups.find((x) => x.shop.id === g.shop.id) ?? g;
                 const shopAll = g.lines.every((l) => cart.find((c) => c.key === l.key)?.selected);
                 return (
                   <View key={g.shop.id} style={styles.card}>
                     <View style={styles.shopRow}>
-                      <Checkbox checked={shopAll} onPress={() => setSelected(keys, !shopAll)} />
+                      <Checkbox label={t('Select everything from {shop}', { shop: g.shop.name })} checked={shopAll} onPress={() => setSelected(keys, !shopAll)} />
                       <ShopTag shop={g.shop} />
                       <Pressable accessibilityRole="button" style={styles.shopName} onPress={() => router.push(`/shop/${g.shop.id}`)}>
                         <Text style={{ fontWeight: '600', color: C.text }} numberOfLines={1}>
@@ -145,12 +145,12 @@ export default function Cart() {
                       </Pressable>
                       <ShopVoucherChip shopId={g.shop.id} claimed={claimedShops.includes(g.shop.id)} />
                     </View>
-                    <FreeShipBar subtotal={g.subtotal} reason={g.freeShip} gap={g.freeShipGap} />
+                    <FreeShipBar subtotal={ship.subtotal} reason={ship.freeShip} gap={ship.freeShipGap} />
                     {g.lines.map((l) => {
                       const item = cart.find((c) => c.key === l.key)!;
                       return (
                         <View key={l.key} style={styles.item}>
-                          <Checkbox checked={item.selected} onPress={() => toggleSelected(l.key)} />
+                          <Checkbox label={t('Select {name}', { name: l.product.title })} checked={item.selected} onPress={() => toggleSelected(l.key)} />
                           <Pressable accessibilityRole="button" accessibilityLabel={l.product.title} onPress={() => router.push(`/product/${l.productId}`)}>
                             <ProductImage emoji={l.product.emoji} gradient={l.product.gradient} size={80} radius={R.sm} />
                           </Pressable>
@@ -169,11 +169,11 @@ export default function Cart() {
                               {item.was > l.unitPrice && (
                                 <Tag text={t('Price dropped {amount}', { amount: peso(item.was - l.unitPrice) })} color="#fff" bg={C.success} />
                               )}
-                              {l.product.stock < 40 && <Tag text={t('Only {n} left', { n: l.product.stock })} color={C.primary} border={C.primary} />}
+                              {l.product.stock < 40 && <Tag text={t('Only {n} left', { n: l.product.stock })} color={C.primaryText} border={C.primary} />}
                               {l.bundlePct > 0 ? (
                                 <Tag text={`Bundle -${l.bundlePct}%`} color="#fff" bg={C.preferred} />
                               ) : (
-                                bundleFor(l.product) && <Tag text="Buy 2, save 5%" color={C.preferred} border={C.preferred} />
+                                bundleFor(l.product) && <Tag text="Buy 2, save 5%" color={C.preferredText} border={C.preferred} />
                               )}
                             </View>
                             <View style={styles.priceRow}>
@@ -191,10 +191,10 @@ export default function Cart() {
                                     removeFromCart([l.key]);
                                   }}
                                 >
-                                  <Ionicons name="trash-outline" size={20} color={C.primary} />
+                                  <Ionicons name="trash-outline" size={20} color={C.primaryText} />
                                 </Pressable>
                               ) : (
-                                <QtyStepper value={l.qty} onChange={(n) => setQty(l.key, n)} max={l.product.stock} />
+                                <QtyStepper name={l.product.title} value={l.qty} onChange={(n) => setQty(l.key, n)} max={l.maxQty ?? l.product.stock} />
                               )}
                             </View>
                           </View>
@@ -214,7 +214,7 @@ export default function Cart() {
       {cart.length > 0 && (
         <View style={styles.bar}>
           <Wrap style={styles.barRow}>
-            <Checkbox checked={allSelected} onPress={() => setSelected(cart.map((c) => c.key), !allSelected)} />
+            <Checkbox label={t('Select all items')} checked={allSelected} onPress={() => setSelected(cart.map((c) => c.key), !allSelected)} />
             <Text style={{ fontSize: 13, color: C.text }}>{t("All")}</Text>
             <View style={{ flex: 1 }} />
             {editing ? (
@@ -248,11 +248,11 @@ export default function Cart() {
               <>
                 <View style={{ alignItems: 'flex-end', marginRight: 10 }}>
                   <Text style={{ fontSize: 13, color: C.text }}>
-                    Total <Text style={{ color: C.primary, fontSize: 17, fontWeight: '700' }}>{peso(total)}</Text>
+                    {t('Total')} <Text style={{ color: C.primaryText, fontSize: 17, fontWeight: '700' }}>{peso(total)}</Text>
                   </Text>
-                  {saved > 0 && <Text style={{ fontSize: 11, color: C.primary }}>{t('Saved {amount}', { amount: peso(saved) })}</Text>}
+                  {saved > 0 && <Text style={{ fontSize: 11, color: C.primaryText }}>{t('Saved {amount}', { amount: peso(saved) })}</Text>}
                 </View>
-                <Pressable accessibilityRole="button" onPress={checkout} style={[styles.checkoutBtn, cooling && { backgroundColor: '#94A3B8' }]}>
+                <Pressable accessibilityRole="button" onPress={checkout} style={[styles.checkoutBtn, cooling && { backgroundColor: '#475569' }]}>
                   <Text style={styles.checkoutText}>{cooling ? t('Wait {time}', { time: coolLabel }) : t('Check Out ({n})', { n: selected.length })}</Text>
                 </Pressable>
               </>
@@ -277,7 +277,7 @@ function ShopVoucherChip({ shopId, claimed }: { shopId: string; claimed: boolean
       }}
       style={[styles.svChip, claimed && { borderColor: C.line }]}
     >
-      <Ionicons name="pricetag-outline" size={12} color={claimed ? C.muted : C.primary} />
+      <Ionicons name="pricetag-outline" size={12} color={claimed ? C.muted : C.primaryText} />
       <Text style={[styles.svText, claimed && { color: C.muted }]}>
         {claimed ? t('{value} off claimed', { value: peso(v.value) }) : t('Claim {value} off', { value: peso(v.value) })}
       </Text>
@@ -289,7 +289,7 @@ function FreeShipBar({ subtotal, reason, gap }: { subtotal: number; reason: Free
   if (reason === 'item' || reason === 'mega') {
     return (
       <View style={styles.ship}>
-        <Ionicons name="car" size={14} color={C.ship} />
+        <Ionicons name="car" size={14} color={C.shipText} />
         <Text style={styles.shipText}>{reason === 'mega' ? t('Mega Day: free shipping on everything') : t("Free shipping on this shop")}</Text>
       </View>
     );
@@ -297,12 +297,12 @@ function FreeShipBar({ subtotal, reason, gap }: { subtotal: number; reason: Free
   const pct = Math.min(1, subtotal / FREE_SHIP_MIN);
   return (
     <View style={styles.ship}>
-      <Ionicons name="car-outline" size={14} color={C.ship} />
+      <Ionicons name="car-outline" size={14} color={C.shipText} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={styles.shipText}>
           {reason === 'threshold' ? t('Free shipping unlocked!') : t('Add {amount} more for FREE shipping', { amount: peso(gap) })}
         </Text>
-        <View style={styles.shipTrack}>
+        <View {...progress(t('Free shipping'), pct)} style={styles.shipTrack}>
           <View style={[styles.shipFill, { width: `${Math.round(pct * 100)}%` }]} />
         </View>
       </View>
@@ -331,9 +331,9 @@ const styles = themed(() => ({
   priceRow: { flexDirection: 'row', alignItems: 'center' },
   nudges: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   svChip: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderColor: C.primary, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2 },
-  svText: { fontSize: 11, color: C.primary, fontWeight: '600' },
+  svText: { fontSize: 11, color: C.primaryText, fontWeight: '600' },
   ship: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.shipBg, paddingHorizontal: 12, paddingVertical: 8 },
-  shipText: { fontSize: 12, color: C.ship },
+  shipText: { fontSize: 12, color: C.shipText },
   shipTrack: { height: 4, borderRadius: 2, backgroundColor: C.line, overflow: 'hidden' },
   shipFill: { height: 4, borderRadius: 2, backgroundColor: C.ship },
   orig: { fontSize: 11, color: C.faint, textDecorationLine: 'line-through' },

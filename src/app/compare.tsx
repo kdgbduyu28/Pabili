@@ -86,7 +86,7 @@ export default function Compare() {
                       return (
                         <View key={i} style={[styles.cell, i === pick && styles.pickCol]}>
                           <Text style={[styles.value, best && styles.best]}>{v}</Text>
-                          {best && <Ionicons name="checkmark-circle" size={12} color={C.success} />}
+                          {best && <Ionicons name="checkmark-circle" size={12} color={C.successText} />}
                         </View>
                       );
                     })}
@@ -113,7 +113,7 @@ export default function Compare() {
 }
 
 const styles = themed(() => ({
-  clear: { color: C.primary, fontSize: 14, fontWeight: '600' },
+  clear: { color: C.primaryText, fontSize: 14, fontWeight: '600' },
   table: { backgroundColor: C.card, marginTop: 8 },
   row: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   labelCell: { width: 92, paddingHorizontal: 10, paddingVertical: 10, justifyContent: 'center' },
@@ -136,6 +136,6 @@ const styles = themed(() => ({
   remove: { position: 'absolute', top: 2, right: 2 },
   title: { fontSize: 12, color: C.text, textAlign: 'center' },
   value: { fontSize: 13, color: C.text, textAlign: 'center' },
-  best: { color: C.success, fontWeight: '700' },
+  best: { color: C.successText, fontWeight: '700' },
   note: { fontSize: 12, color: C.muted, textAlign: 'center', paddingVertical: 12, paddingHorizontal: 16 },
 }));

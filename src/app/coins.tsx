@@ -29,6 +29,17 @@ export default function CoinsShop() {
 
   const redeem = (item: CoinItem) => {
     const s = useShop.getState();
+    // Don't take coins for something that would have no effect.
+    if (item.kind === 'voucher' && s.claimed.includes(item.voucher)) {
+      warn();
+      toast('You already have this voucher. Use it first.', 'ticket');
+      return;
+    }
+    if (item.kind === 'fertilizer' && s.farm.points >= 200) {
+      warn();
+      toast('Your plant is fully grown. Harvest it first.', 'leaf');
+      return;
+    }
     if (!s.spendCoins(item.cost)) {
       warn();
       toast(t('You need {n} more coins', { n: item.cost - s.coins }), 'coin');
@@ -52,7 +63,7 @@ export default function CoinsShop() {
       return;
     }
     const p = deals.find((d) => d.id === id)!;
-    s.addToCart({ productId: p.id, variant: defaultVariant(p), qty: 1, unitPrice: 1, unitOriginal: p.originalPrice });
+    s.addToCart({ productId: p.id, variant: defaultVariant(p), qty: 1, maxQty: 1, unitPrice: 1, unitOriginal: p.originalPrice });
     s.bumpStat(key);
     s.bumpStat('coinRedeems');
     useUi.getState().flyToCart(p.emoji, p.gradient, { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });
@@ -101,13 +112,13 @@ export default function CoinsShop() {
             {COIN_ITEMS.map((item) => (
               <View key={item.id} style={styles.row}>
                 <View style={styles.rowIcon}>
-                  <Ionicons name={item.icon} size={22} color={C.primary} />
+                  <Ionicons name={item.icon} size={22} color={C.primaryText} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowTitle}>{t(item.title)}</Text>
                   <Text style={styles.sub}>{t(item.sub)}</Text>
                 </View>
-                <Button title={`${item.cost}`} small onPress={() => redeem(item)} disabled={coins < item.cost} />
+                <Button title={t('{n} coins', { n: item.cost })} small onPress={() => redeem(item)} disabled={coins < item.cost} />
               </View>
             ))}
           </View>
@@ -126,7 +137,7 @@ const styles = themed(() => ({
   deals: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 12 },
   deal: { width: 140, gap: 4, alignItems: 'flex-start' },
   dealName: { fontSize: 12, color: C.text },
-  dealPrice: { color: C.primary, fontWeight: '900', fontSize: 16 },
+  dealPrice: { color: C.primaryText, fontWeight: '900', fontSize: 16 },
   strike: { color: C.faint, fontSize: 11, fontWeight: '400', textDecorationLine: 'line-through' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   rowIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },

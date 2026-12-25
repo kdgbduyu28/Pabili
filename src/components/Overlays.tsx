@@ -34,17 +34,22 @@ function ToastView() {
     const t = setTimeout(() => hide(toast.id), 1600);
     return () => clearTimeout(t);
   }, [toast, hide]);
-  if (!toast) return null;
   return (
     <View style={styles.toastWrap}>
-      <Animated.View key={toast.id} entering={ZoomIn.springify().damping(14)} exiting={FadeOut} style={styles.toast}>
-        {toast.icon === 'coin' ? (
-          <Coin size={40} />
-        ) : (
-          <Ionicons name={toast.icon ?? 'checkmark-circle'} size={44} color="#fff" />
-        )}
-        <Text style={styles.toastText}>{toast.text}</Text>
-      </Animated.View>
+      {/* Always mounted, because screen readers only announce changes inside a region they already know. */}
+      <Text role="status" aria-live="polite" style={styles.srOnly}>
+        {toast?.text ?? ''}
+      </Text>
+      {toast && (
+        <Animated.View key={toast.id} aria-hidden entering={ZoomIn.springify().damping(14)} exiting={FadeOut} style={styles.toast}>
+          {toast.icon === 'coin' ? (
+            <Coin size={40} />
+          ) : (
+            <Ionicons name={toast.icon ?? 'checkmark-circle'} size={44} color="#fff" />
+          )}
+          <Text style={styles.toastText}>{toast.text}</Text>
+        </Animated.View>
+      )}
     </View>
   );
 }
@@ -103,6 +108,7 @@ const styles = themed(() => ({
     minWidth: 150,
     maxWidth: 260,
   },
+  srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden' },
   toastText: { color: '#fff', fontSize: 14, textAlign: 'center' },
   flight: {
     position: 'absolute',

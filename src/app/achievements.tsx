@@ -5,6 +5,7 @@ import { ACHIEVEMENTS } from '../lib/achievements';
 import { dateTime } from '../lib/format';
 import { useMeasuredWidth } from '../lib/hooks';
 import { useShop } from '../store/useShop';
+import { progress } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -19,15 +20,16 @@ export default function Achievements() {
   return (
     <View style={{ flex: 1 }}>
       <Header title={t("Achievements")} />
-      <ScrollView>
+      {/* Nothing in here takes focus, so the keyboard needs the list itself to scroll. */}
+      <ScrollView tabIndex={0}>
         <Wrap>
           <View style={styles.summary}>
-            <Ionicons name="trophy" size={34} color={C.coin} />
+            <Ionicons name="trophy" size={34} color={C.coinText} />
             <View style={{ flex: 1 }}>
               <Text style={styles.count}>
                 {t('{n} of {total} unlocked', { n: count, total: ACHIEVEMENTS.length })}
               </Text>
-              <View style={styles.track}>
+              <View {...progress(t('Achievements'), count / ACHIEVEMENTS.length)} style={styles.track}>
                 <View style={[styles.fill, { width: `${Math.round((count / ACHIEVEMENTS.length) * 100)}%` }]} />
               </View>
             </View>
@@ -36,7 +38,7 @@ export default function Achievements() {
             {sorted.map((a) => {
               const at = unlocked[a.id];
               return (
-                <View key={a.id} style={[styles.badge, { width: w }, !at && { opacity: 0.55 }]}>
+                <View key={a.id} style={[styles.badge, { width: w }]}>
                   <View style={[styles.medal, { backgroundColor: at ? a.color : '#E4E4E7' }]}>
                     <Ionicons name={at ? a.icon : 'lock-closed'} size={28} color="#fff" />
                   </View>

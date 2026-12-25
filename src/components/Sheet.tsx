@@ -1,7 +1,8 @@
-import { ReactNode } from 'react';
+import { ReactNode, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDialogFocus } from '../lib/a11y';
 import { C, MAX_WIDTH, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -9,11 +10,29 @@ import { t } from '../i18n';
  * Bottom sheet rendered in the screen's own tree instead of a native Modal, so the
  * app-wide fly-to-cart layer can still draw on top of it.
  */
-export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+export function Sheet({ open, ...rest }: SheetProps & { open: boolean }) {
+  return open ? <OpenSheet {...rest} /> : null;
+}
+
+/** `label` names the dialog for screen readers. */
+type SheetProps = { label: string; onClose: () => void; children: ReactNode };
+
+function OpenSheet({ label, onClose, children }: SheetProps) {
   const insets = useSafeAreaInsets();
-  if (!open) return null;
+  const ref = useRef<View>(null);
+  useDialogFocus(ref, onClose);
   return (
-    <View style={StyleSheet.absoluteFill}>
+    <View
+      ref={ref}
+      role="dialog"
+      aria-modal
+      // VoiceOver's own version of aria-modal and Escape.
+      accessibilityViewIsModal
+      onAccessibilityEscape={onClose}
+      accessibilityLabel={label}
+      tabIndex={-1}
+      style={styles.root}
+    >
       <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(150)} style={styles.backdrop}>
         <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t("Close")} />
       </Animated.View>
@@ -31,6 +50,7 @@ export function Sheet({ open, onClose, children }: { open: boolean; onClose: () 
 }
 
 const styles = themed(() => ({
+  root: { ...StyleSheet.absoluteFill, outlineWidth: 0 },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: C.overlay },
   dock: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center' },
   panel: {

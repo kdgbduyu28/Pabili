@@ -6,6 +6,7 @@ import { Header, Wrap, back } from '../../components/Page';
 import { success, tap, warn } from '../../lib/haptics';
 import { Address, AddressLabel, DEFAULT_ADDRESS, SavedAddress, addressBook, defaultAddress, useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
+import { choice } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -64,6 +65,9 @@ export default function EditAddress() {
               <TextInput
                 value={form[f.key]}
                 onChangeText={(v) => setForm((x) => ({ ...x, [f.key]: v }))}
+                accessibilityLabel={t(f.label)}
+                // Keep the browser from filling in a real address.
+                autoComplete="off"
                 placeholder={t(f.placeholder)}
                 placeholderTextColor={C.faint}
                 style={styles.input}
@@ -83,10 +87,9 @@ export default function EditAddress() {
                       setForm((x) => ({ ...x, label: l }));
                     }}
                     style={[styles.chip, on && styles.chipOn]}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    {...choice('radio', on)}
                   >
-                    <Text style={[styles.chipText, on && { color: C.primary }]}>{t(l)}</Text>
+                    <Text style={[styles.chipText, on && { color: C.primaryText, fontWeight: '700' }]}>{t(l)}</Text>
                   </Pressable>
                 );
               })}
@@ -95,6 +98,7 @@ export default function EditAddress() {
           <View style={[styles.field, styles.switchRow]}>
             <Text style={{ flex: 1, color: C.text, fontSize: 14 }}>{t('Set as default address')}</Text>
             <Switch
+              accessibilityLabel={t('Set as default address')}
               value={makeDefault}
               disabled={isDefault}
               onValueChange={setMakeDefault}

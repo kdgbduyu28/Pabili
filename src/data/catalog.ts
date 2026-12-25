@@ -405,8 +405,9 @@ export function boughtTogether(p: Product): Product[] {
   return pool.slice(0, 2);
 }
 
+/** The options behind the advertised price: the first of each group, or the one priced at 1x ("Regular", not "Travel"). */
 export function defaultVariant(p: Product): Record<string, string> {
-  return Object.fromEntries(p.variants.map((g) => [g.name, g.options[0]]));
+  return Object.fromEntries(p.variants.map((g) => [g.name, g.options[Math.max(0, g.mult?.indexOf(1) ?? 0)]]));
 }
 
 export type SizeChart = { columns: string[]; rows: string[][] };

@@ -8,6 +8,8 @@ export type Line = {
   qty: number;
   unitPrice: number;
   unitOriginal: number;
+  /** Most you can buy at this price (₱1 coin deals). Other lines are capped by the product's stock. */
+  maxQty?: number;
 };
 
 export type FreeShipReason = 'item' | 'threshold' | 'mega' | null;
@@ -113,35 +115,40 @@ export function voucherEligible(v: Voucher, subtotal: number, now = Date.now()) 
   return subtotal >= v.minSpend;
 }
 
-export function computeCheckout(
-  lines: Line[],
-  opts: {
-    voucher: Voucher | null;
-    useCoins: boolean;
-    coins: number;
-    express: Record<string, boolean>;
-    shopVouchers: string[];
-    /** Slash It prizes ship free. */
-    freeShipping?: boolean;
-    now?: number;
-  },
-): CheckoutSummary {
+export type CheckoutOpts = {
+  voucher: Voucher | null;
+  useCoins: boolean;
+  coins: number;
+  express: Record<string, boolean>;
+  shopVouchers: string[];
+  /** Slash It prizes ship free. */
+  freeShipping?: boolean;
+  now?: number;
+};
+
+export function computeCheckout(lines: Line[], opts: CheckoutOpts): CheckoutSummary {
   const now = opts.now ?? Date.now();
   const megaLive = megaInfo(now).live;
   const groups = groupByShop(lines, { express: opts.express, shopVouchers: opts.shopVouchers, now });
+  // Express included, so each shop's own line adds up to the order's shipping total.
+  if (opts.freeShipping) for (const g of groups) g.shippingDiscount = g.shippingFee;
   const sum = (f: (g: ShopGroup) => number) => groups.reduce((s, g) => s + f(g), 0);
   const subtotal = sum((g) => g.subtotal);
   const bundleDiscount = sum((g) => g.bundleDiscount);
   const shopVoucherDiscount = sum((g) => g.shopVoucherDiscount);
-  const originalSubtotal = lines.reduce((s, l) => s + l.unitOriginal * l.qty, 0);
+  const sumLines = (f: (l: Line) => number) => sum((g) => g.lines.reduce((s, l) => s + f(l), 0));
+  const originalSubtotal = sumLines((l) => l.unitOriginal * l.qty);
   const shippingTotal = sum((g) => g.shippingFee);
-  let shippingDiscount = opts.freeShipping ? shippingTotal : sum((g) => g.shippingDiscount);
+  let shippingDiscount = sum((g) => g.shippingDiscount);
 
   const merch = subtotal - shopVoucherDiscount;
-  const voucher = opts.voucher && voucherEligible(opts.voucher, merch, now) ? opts.voucher : null;
+  const eligible = opts.voucher && voucherEligible(opts.voucher, merch, now) ? opts.voucher : null;
+  // A voucher that takes nothing off (free shipping on an order that already ships free) isn't used up.
+  const shippingLeft = shippingTotal - shippingDiscount;
+  const voucher = eligible && (eligible.kind === 'shipping' ? shippingLeft > 0 : merch > 0) ? eligible : null;
   let voucherDiscount = 0;
   if (voucher?.kind === 'shipping') {
-    shippingDiscount += Math.min(voucher.value, shippingTotal - shippingDiscount);
+    shippingDiscount += Math.min(voucher.value, shippingLeft);
   } else if (voucher?.kind === 'fixed') {
     voucherDiscount = Math.min(voucher.value, merch);
   } else if (voucher?.kind === 'percent') {
@@ -155,7 +162,7 @@ export function computeCheckout(
 
   return {
     groups,
-    itemCount: lines.reduce((s, l) => s + l.qty, 0),
+    itemCount: sumLines((l) => l.qty),
     subtotal,
     originalSubtotal,
     bundleDiscount,
@@ -170,4 +177,18 @@ export function computeCheckout(
     coinsEarned,
     megaLive,
   };
+}
+
+/** What a voucher would take off this order, before coins. 0 when it can't be used or wouldn't help. */
+export function voucherSaving(v: Voucher, lines: Line[], opts: Omit<CheckoutOpts, 'voucher' | 'useCoins'>): number {
+  const without = computeCheckout(lines, { ...opts, useCoins: false, voucher: null });
+  return without.total - computeCheckout(lines, { ...opts, useCoins: false, voucher: v }).total;
+}
+
+/** The voucher that saves the most on this order, or undefined when none helps. */
+export function bestVoucher(vs: Voucher[], lines: Line[], opts: Omit<CheckoutOpts, 'voucher' | 'useCoins'>): Voucher | undefined {
+  return vs
+    .map((v) => ({ v, saves: voucherSaving(v, lines, opts) }))
+    .filter((x) => x.saves > 0)
+    .sort((a, b) => b.saves - a.saves)[0]?.v;
 }

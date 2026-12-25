@@ -56,17 +56,18 @@ export default function Chat() {
         title={shop.name}
         right={
           <Pressable accessibilityRole="button" accessibilityLabel={t('Visit shop')} onPress={() => router.push(`/shop/${shop.id}`)} hitSlop={8}>
-            <Ionicons name="storefront-outline" size={22} color={C.primary} />
+            <Ionicons name="storefront-outline" size={22} color={C.primaryText} />
           </Pressable>
         }
       />
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 12, gap: 8 }}>
-        <Wrap style={{ maxWidth: 720, gap: 8 }}>
+        <Wrap role="log" aria-live="polite" style={{ maxWidth: 720, gap: 8 }}>
           <View style={styles.intro}>
             <ShopAvatar shop={shop} size={44} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '700', color: C.text }}>{shop.name}</Text>
               <Text style={styles.small}>{t('Usually replies within minutes · {pct}% response rate', { pct: shop.responseRate })}</Text>
+              <Text style={styles.small}>{t("Pretend chat: replies are automatic and stay on this device. Don't share real personal or payment details.")}</Text>
             </View>
           </View>
 
@@ -81,7 +82,7 @@ export default function Chat() {
                       <Text numberOfLines={2} style={{ fontSize: 12, color: C.text }}>
                         {p.title}
                       </Text>
-                      <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>{peso(unitPrice(p, {}, Date.now()).price)}</Text>
+                      <Text style={{ color: C.primaryText, fontWeight: '700', fontSize: 13 }}>{peso(unitPrice(p, {}, Date.now()).price)}</Text>
                     </View>
                   </Pressable>
                 ) : (
@@ -108,13 +109,13 @@ export default function Chat() {
               <Text style={{ flex: 1, fontSize: 12, color: C.text }} numberOfLines={1}>
                 {t('Ask about: {name}', { name: asked.name })}
               </Text>
-              <Text style={{ color: C.primary, fontWeight: '700', fontSize: 12 }}>{t("Send")}</Text>
+              <Text style={{ color: C.primaryText, fontWeight: '700', fontSize: 12 }}>{t("Send")}</Text>
             </Pressable>
           )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} keyboardShouldPersistTaps="handled">
             {QUICK_REPLIES.map((q) => (
               <Pressable accessibilityRole="button" key={q} style={styles.quick} onPress={() => send(q)}>
-                <Text style={{ fontSize: 12, color: C.primary }}>{q}</Text>
+                <Text style={{ fontSize: 12, color: C.primaryText }}>{q}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -123,6 +124,7 @@ export default function Chat() {
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => send(text)}
+              accessibilityLabel={t("Type a message")}
               placeholder={t("Type a message")}
               placeholderTextColor={C.faint}
               returnKeyType="send"

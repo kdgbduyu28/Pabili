@@ -9,6 +9,7 @@ import { NOTIFICATIONS_SUPPORTED, permission } from '../lib/push';
 import { play } from '../lib/sound';
 import { ThemePref, useShop } from '../store/useShop';
 import { toast } from '../store/useUi';
+import { choice, heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { Lang, t } from '../i18n';
 
@@ -56,13 +57,13 @@ export default function Settings() {
       <ScrollView keyboardShouldPersistTaps="handled">
         <Wrap style={{ maxWidth: 720 }}>
           <View style={[styles.card, { padding: 14, gap: 10 }]}>
-            <Text style={styles.title}>{t("Appearance")}</Text>
-            <View style={styles.segments}>
+            <Text {...heading(2)} style={styles.title}>{t("Appearance")}</Text>
+            <View accessibilityRole="radiogroup" accessibilityLabel={t("Appearance")} style={styles.segments}>
               {THEMES.map((opt) => {
                 const on = settings.theme === opt.id || (!settings.theme && opt.id === 'system');
                 return (
                   <Pressable
-                    accessibilityRole="button"
+                    {...choice('radio', on)}
                     key={opt.id}
                     onPress={() => {
                       tap();
@@ -70,8 +71,8 @@ export default function Settings() {
                     }}
                     style={[styles.segment, on && styles.segmentOn]}
                   >
-                    <Ionicons name={opt.icon} size={16} color={on ? C.primary : C.muted} />
-                    <Text style={[styles.optionText, on && { color: C.primary, fontWeight: '700' }]}>{t(opt.label)}</Text>
+                    <Ionicons name={opt.icon} size={16} color={on ? C.primaryText : C.muted} />
+                    <Text style={[styles.optionText, on && { color: C.primaryText, fontWeight: '700' }]}>{t(opt.label)}</Text>
                   </Pressable>
                 );
               })}
@@ -79,13 +80,13 @@ export default function Settings() {
           </View>
 
           <View style={[styles.card, { padding: 14, gap: 10 }]}>
-            <Text style={styles.title}>{t('Language')}</Text>
-            <View style={styles.segments}>
+            <Text {...heading(2)} style={styles.title}>{t('Language')}</Text>
+            <View accessibilityRole="radiogroup" accessibilityLabel={t('Language')} style={styles.segments}>
               {LANGS.map((l) => {
                 const on = (settings.lang ?? 'en') === l.id;
                 return (
                   <Pressable
-                    accessibilityRole="button"
+                    {...choice('radio', on)}
                     key={l.id}
                     onPress={() => {
                       tap();
@@ -93,7 +94,7 @@ export default function Settings() {
                     }}
                     style={[styles.segment, on && styles.segmentOn]}
                   >
-                    <Text style={[styles.optionText, on && { color: C.primary, fontWeight: '700' }]}>{l.label}</Text>
+                    <Text style={[styles.optionText, on && { color: C.primaryText, fontWeight: '700' }]}>{l.label}</Text>
                   </Pressable>
                 );
               })}
@@ -103,6 +104,7 @@ export default function Settings() {
           <View style={styles.card}>
             <Row title={t("Sound effects")} sub={t('Cha-ching on checkout, coin clinks, box pops')}>
               <Switch
+                accessibilityLabel={t('Sound effects')}
                 value={settings.sound}
                 onValueChange={(sound) => {
                   setSettings({ sound });
@@ -121,6 +123,7 @@ export default function Settings() {
               }
             >
               <Switch
+                accessibilityLabel={t('Notifications')}
                 value={NOTIFICATIONS_SUPPORTED && settings.notifications !== false}
                 disabled={!NOTIFICATIONS_SUPPORTED}
                 onValueChange={async (notifications) => {
@@ -136,6 +139,7 @@ export default function Settings() {
             </Row>
             <Row title={t("Cool-off mode")} sub={t('Items must sit in your cart for a while before you can check out. Wait it out to earn a patience bonus.')}>
               <Switch
+                accessibilityLabel={t('Cool-off mode')}
                 value={settings.coolOff}
                 onValueChange={(coolOff) => {
                   tap();
@@ -149,7 +153,7 @@ export default function Settings() {
               <View style={styles.options}>
                 {COOL_OFF_OPTIONS.map((m) => (
                   <Pressable
-                    accessibilityRole="button"
+                    {...choice('radio', settings.coolOffMins === m)}
                     key={m}
                     onPress={() => {
                       tap();
@@ -157,7 +161,7 @@ export default function Settings() {
                     }}
                     style={[styles.option, settings.coolOffMins === m && styles.optionOn]}
                   >
-                    <Text style={[styles.optionText, settings.coolOffMins === m && { color: C.primary }]}>{m < 60 ? `${m} min` : '1 hour'}</Text>
+                    <Text style={[styles.optionText, settings.coolOffMins === m && { color: C.primaryText, fontWeight: '700' }]}>{m < 60 ? `${m} min` : '1 hour'}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -165,7 +169,7 @@ export default function Settings() {
           </View>
 
           <View style={[styles.card, { padding: 14, gap: 12 }]}>
-            <Text style={styles.title}>{t("My interests")}</Text>
+            <Text {...heading(2)} style={styles.title}>{t("My interests")}</Text>
             <Text style={styles.sub}>{t("Your For You feed on Home leans toward these.")}</Text>
             <InterestPicker value={picked} onChange={setPicked} />
             <Button
@@ -187,7 +191,7 @@ export default function Settings() {
               );
             }}
           >
-            <Ionicons name="mail-outline" size={20} color={C.primary} />
+            <Ionicons name="mail-outline" size={20} color={C.primaryText} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.title}>{t('Contact me')}</Text>
               <Text style={styles.sub}>{CONTACT_EMAIL}</Text>

@@ -27,7 +27,7 @@ export function ProductImage({ emoji, gradient, size, radius = 0, angle = 0, sty
       end={a.end}
       style={[styles.box, { width: size, height: size, borderRadius: radius }, style]}
     >
-      <Text style={{ fontSize: size * 0.48 }} allowFontScaling={false}>
+      <Text aria-hidden style={{ fontSize: size * 0.48 }} allowFontScaling={false}>
         {emoji}
       </Text>
     </LinearGradient>
