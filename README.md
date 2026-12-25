@@ -24,7 +24,7 @@ Live: https://pabili.pages.dev
 ## Stack
 
 Expo SDK 57 (React Native 0.86, Expo Router) for web and Android, with TypeScript.
-Everything runs on the device; there is no backend. Tests use Vitest.
+Everything runs on the device; there is no backend. Tests use Vitest and Playwright.
 
 ## Run
 
@@ -40,7 +40,17 @@ npx tsc --noEmit        # typecheck
 npm test                # vitest
 ```
 
-CI (`.github/workflows/ci.yml`) runs both on every push to `main` and on pull requests.
+Browser tests (`e2e/`) shop through the built web app in Chromium: search, options, cart,
+vouchers, checkout, tracking, returns, likes, Filipino and dark mode, plus axe accessibility
+scans. The clock and randomness are fixed, and a test fails if the app contacts any other host.
+
+```bash
+npx playwright install chromium   # once
+npm run build:web && npm run test:e2e
+```
+
+CI (`.github/workflows/ci.yml`) runs all of this on every push to `main` and on pull requests,
+without secrets.
 
 ## Release
 
