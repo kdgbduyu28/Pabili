@@ -48,3 +48,7 @@ key.properties
 .wrangler/
 .claude/settings.local.json
 !.env.example
+
+# Browser tests
+playwright-report/
+test-results/
