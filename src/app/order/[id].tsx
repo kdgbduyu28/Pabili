@@ -16,7 +16,7 @@ import { shareText } from '../../lib/share';
 import { ProductImage } from '../../components/ProductImage';
 import { Sheet } from '../../components/Sheet';
 import { getProduct, getShop, variantLabel } from '../../data/catalog';
-import { getVoucher } from '../../data/promos';
+import { getVoucher, unitPrice } from '../../data/promos';
 import { dateTime, peso } from '../../lib/format';
 import { bump, success } from '../../lib/haptics';
 import { useNow } from '../../lib/hooks';
@@ -124,8 +124,12 @@ function OrderDetail({ order }: { order: Order }) {
 
   const buyAgain = () => {
     for (const s of order.shops) {
-      for (const { productId, variant, qty, unitPrice, unitOriginal } of s.items) {
-        addToCart({ productId, variant, qty, unitPrice, unitOriginal });
+      for (const { productId, variant, qty } of s.items) {
+        const p = getProduct(productId);
+        if (!p) continue;
+        // Today's price: ₱0 prizes, ₱1 deals and group prices were one-offs.
+        const { price, original } = unitPrice(p, variant, now);
+        addToCart({ productId, variant, qty, unitPrice: price, unitOriginal: original });
       }
     }
     bump();

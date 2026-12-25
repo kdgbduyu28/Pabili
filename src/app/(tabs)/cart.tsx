@@ -42,7 +42,8 @@ export default function Cart() {
   const selected = cart.filter((c) => c.selected);
   const allSelected = cart.length > 0 && selected.length === cart.length;
   // Same math as checkout (bundle deals included), before vouchers and shipping.
-  const total = groupByShop(selected, { now }).reduce((s, g) => s + g.subtotal, 0);
+  const selectedGroups = groupByShop(selected, { now });
+  const total = selectedGroups.reduce((s, g) => s + g.subtotal, 0);
   const saved = selected.reduce((s, c) => s + c.unitOriginal * c.qty, 0) - total;
 
   const unlockAt = settings.coolOff && selected.length ? Math.max(...selected.map((c) => c.addedAt)) + settings.coolOffMins * 60_000 : 0;
@@ -65,16 +66,12 @@ export default function Cart() {
       toast(t('Cooling off. Check out in {time}', { time: coolLabel }), 'hourglass');
       return;
     }
-    if (settings.coolOff) {
-      const s = useShop.getState();
-      s.addCoins(10);
-      s.bumpStat('patience');
-      toast('Patience bonus: +10 Pabili Coins', 'coin');
-    }
     bump();
     startCheckout(
       selected.map(({ selected: _s, addedAt: _a, was: _w, ...line }) => line),
       true,
+      // Paid when the order is placed, so going back and forth can't collect it twice.
+      { patience: settings.coolOff },
     );
     router.push('/checkout');
   };
@@ -131,6 +128,8 @@ export default function Cart() {
               </View>
               {groups.map((g) => {
                 const keys = g.lines.map((l) => l.key);
+                // Only ticked items count toward free shipping, as they will at checkout.
+                const ship = selectedGroups.find((x) => x.shop.id === g.shop.id) ?? g;
                 const shopAll = g.lines.every((l) => cart.find((c) => c.key === l.key)?.selected);
                 return (
                   <View key={g.shop.id} style={styles.card}>
@@ -145,7 +144,7 @@ export default function Cart() {
                       </Pressable>
                       <ShopVoucherChip shopId={g.shop.id} claimed={claimedShops.includes(g.shop.id)} />
                     </View>
-                    <FreeShipBar subtotal={g.subtotal} reason={g.freeShip} gap={g.freeShipGap} />
+                    <FreeShipBar subtotal={ship.subtotal} reason={ship.freeShip} gap={ship.freeShipGap} />
                     {g.lines.map((l) => {
                       const item = cart.find((c) => c.key === l.key)!;
                       return (
@@ -194,7 +193,7 @@ export default function Cart() {
                                   <Ionicons name="trash-outline" size={20} color={C.primary} />
                                 </Pressable>
                               ) : (
-                                <QtyStepper value={l.qty} onChange={(n) => setQty(l.key, n)} max={l.product.stock} />
+                                <QtyStepper value={l.qty} onChange={(n) => setQty(l.key, n)} max={l.maxQty ?? l.product.stock} />
                               )}
                             </View>
                           </View>

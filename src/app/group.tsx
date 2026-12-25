@@ -49,7 +49,6 @@ export default function Group() {
   const checkout = () => {
     if (!active || !product) return;
     const v = defaultVariant(product);
-    useShop.getState().bumpStat('groupBuys');
     useShop
       .getState()
       .startCheckout([{ key: `${product.id}|${variantLabel(v)}`, productId: product.id, variant: v, qty: 1, unitPrice: active.price, unitOriginal: product.originalPrice }], false, { group: true });

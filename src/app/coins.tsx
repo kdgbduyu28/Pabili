@@ -29,6 +29,17 @@ export default function CoinsShop() {
 
   const redeem = (item: CoinItem) => {
     const s = useShop.getState();
+    // Don't take coins for something that would have no effect.
+    if (item.kind === 'voucher' && s.claimed.includes(item.voucher)) {
+      warn();
+      toast('You already have this voucher. Use it first.', 'ticket');
+      return;
+    }
+    if (item.kind === 'fertilizer' && s.farm.points >= 200) {
+      warn();
+      toast('Your plant is fully grown. Harvest it first.', 'leaf');
+      return;
+    }
     if (!s.spendCoins(item.cost)) {
       warn();
       toast(t('You need {n} more coins', { n: item.cost - s.coins }), 'coin');
@@ -52,7 +63,7 @@ export default function CoinsShop() {
       return;
     }
     const p = deals.find((d) => d.id === id)!;
-    s.addToCart({ productId: p.id, variant: defaultVariant(p), qty: 1, unitPrice: 1, unitOriginal: p.originalPrice });
+    s.addToCart({ productId: p.id, variant: defaultVariant(p), qty: 1, maxQty: 1, unitPrice: 1, unitOriginal: p.originalPrice });
     s.bumpStat(key);
     s.bumpStat('coinRedeems');
     useUi.getState().flyToCart(p.emoji, p.gradient, { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });

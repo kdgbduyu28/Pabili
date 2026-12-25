@@ -895,4 +895,9 @@ export const fil: Record<string, string> = {
   'Clear photo search': 'I-clear ang photo search',
   'Decrease quantity': 'Bawasan ang dami',
   'Increase quantity': 'Dagdagan ang dami',
+
+  // Coins and vouchers that would go to waste
+  'You already have this voucher. Use it first.': 'Mayroon ka na ng voucher na ito. Gamitin mo muna.',
+  'Your plant is fully grown. Harvest it first.': 'Lubos nang lumaki ang tanim mo. Anihin mo muna.',
+  'Shipping on this order is already free': 'Libre na ang shipping ng order na ito',
 };

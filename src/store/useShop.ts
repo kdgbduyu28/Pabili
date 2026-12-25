@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { variantLabel } from '../data/catalog';
+import { getProduct, variantLabel } from '../data/catalog';
 import type { Lang } from '../i18n';
 import { CheckoutSummary, Line } from '../lib/checkout';
 import { COMPARE_MAX } from '../lib/compare';
@@ -84,6 +84,9 @@ export type ChatMsg = { id: string; from: 'me' | 'shop'; text: string; at: numbe
 
 export type Goal = { name: string; amount: number; reachedAt?: number };
 
+/** `patience`: the cart waited out its cool-off, which pays a bonus once the order is placed. */
+export type DraftKind = { slash?: boolean; group?: boolean; patience?: boolean };
+
 type DailyCount = { day: string; used: number };
 
 export type GroupBuy = {
@@ -148,7 +151,7 @@ type State = {
   compare: string[];
   stats: Record<string, number>;
   // Not persisted: what the checkout screen is about to buy.
-  draft: { lines: Line[]; fromCart: boolean; slash?: boolean; group?: boolean } | null;
+  draft: ({ lines: Line[]; fromCart: boolean } & DraftKind) | null;
 
   addToCart: (line: Omit<Line, 'key'>) => void;
   setQty: (key: string, qty: number) => void;
@@ -169,7 +172,7 @@ type State = {
   clearRecent: () => void;
   viewProduct: (id: string) => void;
   clearViewed: () => void;
-  startCheckout: (lines: Line[], fromCart: boolean, kind?: { slash?: boolean; group?: boolean }) => void;
+  startCheckout: (lines: Line[], fromCart: boolean, kind?: DraftKind) => void;
   placeOrder: (s: CheckoutSummary, extra: { payment: string; messages: Record<string, string>; gift?: Gift; address?: Address }) => Order;
   receiveOrder: (id: string) => void;
   cancelOrder: (id: string) => void;
@@ -253,9 +256,20 @@ const initial = {
 
 export const CHECKIN_REWARDS = [5, 5, 10, 5, 5, 10, 25];
 export const COINS_PER_REVIEW = 5;
+export const PATIENCE_COINS = 10;
 
-function lineKey(productId: string, variant: Record<string, string>) {
-  return `${productId}|${variantLabel(variant)}`;
+/** Limited deals get their own cart line, so their price never spreads to regular units of the same product. */
+function lineKey({ productId, variant, maxQty }: Omit<Line, 'key'>) {
+  return `${productId}|${variantLabel(variant)}${maxQty ? '|deal' : ''}`;
+}
+
+function clampQty({ productId, maxQty }: Omit<Line, 'key'>, qty: number): number {
+  return Math.max(1, Math.min(qty, maxQty ?? getProduct(productId)?.stock ?? 999));
+}
+
+/** Undo what an order did to the coin balance. */
+function refundCoins(coins: number, o: Order): number {
+  return Math.max(0, coins + o.coinsUsed - o.coinsEarned);
 }
 
 export const useShop = create<State>()(
@@ -265,21 +279,23 @@ export const useShop = create<State>()(
 
       addToCart: (line) =>
         set((s) => {
-          const key = lineKey(line.productId, line.variant);
+          const key = lineKey(line);
           const existing = s.cart.find((c) => c.key === key);
           if (existing) {
             return {
-              cart: s.cart.map((c) =>
-                c.key === key
-                  ? { ...c, qty: c.qty + line.qty, unitPrice: Math.min(c.unitPrice, line.unitPrice), selected: true }
-                  : c,
-              ),
+              cart: s.cart.map((c) => {
+                if (c.key !== key) return c;
+                // Each limited deal bought raises its own limit.
+                const maxQty = line.maxQty ? (c.maxQty ?? 0) + line.maxQty : undefined;
+                const next = { ...c, unitPrice: Math.min(c.unitPrice, line.unitPrice), selected: true, ...(maxQty ? { maxQty } : {}) };
+                return { ...next, qty: clampQty(next, c.qty + line.qty) };
+              }),
             };
           }
-          return { cart: [{ ...line, key, selected: true, addedAt: Date.now() }, ...s.cart] };
+          return { cart: [{ ...line, key, qty: clampQty(line, line.qty), selected: true, addedAt: Date.now() }, ...s.cart] };
         }),
 
-      setQty: (key, qty) => set((s) => ({ cart: s.cart.map((c) => (c.key === key ? { ...c, qty: Math.max(1, qty) } : c)) })),
+      setQty: (key, qty) => set((s) => ({ cart: s.cart.map((c) => (c.key === key ? { ...c, qty: clampQty(c, qty) } : c)) })),
 
       toggleSelected: (key) =>
         set((s) => ({ cart: s.cart.map((c) => (c.key === key ? { ...c, selected: !c.selected } : c)) })),
@@ -348,6 +364,8 @@ export const useShop = create<State>()(
 
       placeOrder: (sum, { payment, messages, gift, address }) => {
         const s = get();
+        const patience = !!s.draft?.patience;
+        const coinsEarned = sum.coinsEarned + (patience ? PATIENCE_COINS : 0);
         const order: Order = {
           id: `PB${Date.now().toString(36).toUpperCase()}`,
           createdAt: Date.now(),
@@ -367,7 +385,7 @@ export const useShop = create<State>()(
           voucherId: sum.voucher?.id ?? null,
           voucherDiscount: sum.voucherDiscount,
           coinsUsed: sum.coinsUsed,
-          coinsEarned: sum.coinsEarned,
+          coinsEarned,
           total: sum.total,
           saved: sum.saved,
           payment,
@@ -384,7 +402,8 @@ export const useShop = create<State>()(
         set({
           orders: [order, ...s.orders],
           cart: s.cart.filter((c) => !boughtKeys.includes(c.key)),
-          coins: s.coins - sum.coinsUsed + sum.coinsEarned,
+          coins: s.coins - sum.coinsUsed + coinsEarned,
+          stats: patience ? { ...s.stats, patience: (s.stats.patience ?? 0) + 1 } : s.stats,
           claimed: voucherId ? s.claimed.filter((v) => v !== voucherId) : s.claimed,
           usedVouchers: voucherId === 'WELCOME100' ? [...s.usedVouchers, voucherId] : s.usedVouchers,
           shopVouchers: s.shopVouchers.filter((id) => !usedShopVouchers.includes(id)),
@@ -404,14 +423,19 @@ export const useShop = create<State>()(
           if (!o || o.cancelledAt) return s;
           return {
             orders: s.orders.map((x) => (x.id === id ? { ...x, cancelledAt: Date.now() } : x)),
-            coins: Math.max(0, s.coins + o.coinsUsed - o.coinsEarned),
+            coins: refundCoins(s.coins, o),
           };
         }),
 
       returnOrder: (id, reason) =>
-        set((s) => ({
-          orders: s.orders.map((o) => (o.id === id ? { ...o, returnedAt: Date.now(), returnReason: reason } : o)),
-        })),
+        set((s) => {
+          const o = s.orders.find((x) => x.id === id);
+          if (!o || o.returnedAt || o.cancelledAt) return s;
+          return {
+            orders: s.orders.map((x) => (x.id === id ? { ...x, returnedAt: Date.now(), returnReason: reason } : x)),
+            coins: refundCoins(s.coins, o),
+          };
+        }),
 
       addReviews: (rs) => {
         const s = get();

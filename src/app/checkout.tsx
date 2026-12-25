@@ -12,14 +12,15 @@ import { Header, Wrap } from '../components/Page';
 import { ProductImage } from '../components/ProductImage';
 import { Sheet } from '../components/Sheet';
 import { variantLabel } from '../data/catalog';
-import { VOUCHERS, Voucher } from '../data/promos';
-import { EXPRESS_FEE, computeCheckout, deliveryDays, voucherEligible } from '../lib/checkout';
+import { VOUCHERS } from '../data/promos';
+import { EXPRESS_FEE, bestVoucher, computeCheckout, deliveryDays, voucherEligible, voucherSaving } from '../lib/checkout';
 import { checkBudget, monthSpent } from '../lib/budget';
 import { deliveryWindow, peso } from '../lib/format';
 import { success, tap } from '../lib/haptics';
 import { WRAPS } from '../data/extras';
 import { play } from '../lib/sound';
-import { Gift, addressBook, defaultAddress, plainAddress, useShop } from '../store/useShop';
+import { Gift, PATIENCE_COINS, addressBook, defaultAddress, plainAddress, useShop } from '../store/useShop';
+import { toast } from '../store/useUi';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -56,10 +57,11 @@ export default function Checkout() {
   const [gift, setGift] = useState<Gift>({ to: '', message: '', wrap: WRAPS[0].id });
 
   const lines = draft?.lines ?? [];
-  const rawSubtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   const myVouchers = VOUCHERS.filter((v) => claimed.includes(v.id));
   const slash = !!draft?.slash;
-  const [voucherId, setVoucherId] = useState<string | null>(() => (slash ? null : (bestVoucher(myVouchers, rawSubtotal)?.id ?? null)));
+  const patience = !!draft?.patience;
+  const voucherOpts = { coins, express, shopVouchers, freeShipping: slash };
+  const [voucherId, setVoucherId] = useState<string | null>(() => bestVoucher(myVouchers, lines, voucherOpts)?.id ?? null);
   const voucher = myVouchers.find((v) => v.id === voucherId) ?? null;
 
   const sum = useMemo(
@@ -83,6 +85,7 @@ export default function Checkout() {
         gift: gifting ? { ...gift, to: gift.to.trim() || t('Someone special'), message: gift.message.trim() } : undefined,
       });
       if (gifting) useShop.getState().bumpStat('gifts');
+      if (patience) toast('Patience bonus: +10 Pabili Coins', 'coin');
       play('chaching');
       success();
       router.replace(`/order/${order.id}?celebrate=1`);
@@ -187,9 +190,9 @@ export default function Checkout() {
                 </Pressable>
                 <View style={styles.subtotal}>
                   <Text style={styles.small}>
-                    Order Total ({g.lines.reduce((s, l) => s + l.qty, 0)} item{g.lines.length > 1 ? 's' : ''}):
+                    Order Total ({g.lines.reduce((s, l) => s + l.qty, 0)} item{g.lines.reduce((s, l) => s + l.qty, 0) > 1 ? 's' : ''}):
                   </Text>
-                  <Price value={g.subtotal - g.shopVoucherDiscount + g.shippingFee - (slash ? g.shippingFee : g.shippingDiscount)} size={15} />
+                  <Price value={g.subtotal - g.shopVoucherDiscount + g.shippingFee - g.shippingDiscount} size={15} />
                 </View>
               </View>
             );
@@ -200,7 +203,7 @@ export default function Checkout() {
               <Ionicons name="ticket-outline" size={20} color={C.primary} />
               <Text style={styles.optTitle}>{t("Pabili Voucher")}</Text>
               <Text style={[styles.small, sum.voucher && { color: C.primary }]}>
-                {sum.voucher ? sum.voucher.title : myVouchers.length ? t('Select voucher') : t('No vouchers claimed')}
+                {sum.voucher ? t(sum.voucher.title) : myVouchers.length ? t('Select voucher') : t('No vouchers claimed')}
               </Text>
               <Ionicons name={voucherOpen ? 'chevron-up' : 'chevron-down'} size={16} color={C.faint} />
             </Pressable>
@@ -212,8 +215,9 @@ export default function Checkout() {
                   </Pressable>
                 )}
                 {myVouchers.map((v) => {
-                  const ok = !slash && voucherEligible(v, sum.subtotal - sum.shopVoucherDiscount);
-                  const on = voucherId === v.id;
+                  const eligible = !slash && voucherEligible(v, sum.subtotal - sum.shopVoucherDiscount);
+                  const ok = eligible && voucherSaving(v, lines, voucherOpts) > 0;
+                  const on = sum.voucher?.id === v.id;
                   return (
                     <Pressable
                       accessibilityRole="button"
@@ -230,10 +234,12 @@ export default function Checkout() {
                         <Text style={{ fontWeight: '700', color: C.text }}>{t(v.title)}</Text>
                         <Text style={styles.small}>
                           {ok
-                            ? v.subtitle
+                            ? t(v.subtitle)
                             : slash
                               ? t('Not needed, this order is free')
-                              : v.megaOnly && !sum.megaLive
+                              : eligible
+                                ? t('Shipping on this order is already free')
+                                : v.megaOnly && !sum.megaLive
                                 ? t('Usable on Mega Day only')
                                 : t('Spend {amount} more to use', { amount: peso(v.minSpend - (sum.subtotal - sum.shopVoucherDiscount)) })}
                         </Text>
@@ -358,7 +364,7 @@ export default function Checkout() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Coin size={14} />
-              <Text style={[styles.small, { color: C.coin }]}>{t("You'll earn {n} Pabili Coins with this order", { n: sum.coinsEarned })}</Text>
+              <Text style={[styles.small, { color: C.coin }]}>{t("You'll earn {n} Pabili Coins with this order", { n: sum.coinsEarned + (patience ? PATIENCE_COINS : 0) })}</Text>
             </View>
           </View>
           <Text style={styles.disclaimer}>
@@ -429,12 +435,6 @@ export default function Checkout() {
       )}
     </View>
   );
-}
-
-function bestVoucher(vs: Voucher[], subtotal: number): Voucher | undefined {
-  const value = (v: Voucher) =>
-    v.kind === 'fixed' ? v.value : v.kind === 'percent' ? Math.min(v.cap ?? Infinity, (subtotal * v.value) / 100) : v.value * 0.5;
-  return vs.filter((v) => voucherEligible(v, subtotal)).sort((a, b) => value(b) - value(a))[0];
 }
 
 function BudgetNote({ budget, spent, adding }: { budget: number; spent: number; adding: number }) {
