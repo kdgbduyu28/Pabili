@@ -6,6 +6,7 @@ import { peso } from '../lib/format';
 import { success, tap } from '../lib/haptics';
 import { keptInWallet, useShop } from '../store/useShop';
 import { toast } from '../store/useUi';
+import { choice } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -46,7 +47,7 @@ export default function Goal() {
           <View style={styles.presets}>
             {PRESETS.map((p) => (
               <Pressable
-                accessibilityRole="button"
+                {...choice('radio', name === p.name)}
                 key={p.name}
                 onPress={() => {
                   tap();
@@ -55,20 +56,21 @@ export default function Goal() {
                 }}
                 style={[styles.preset, name === p.name && styles.presetOn]}
               >
-                <Text style={[styles.presetName, name === p.name && { color: C.primary }]}>{t(p.name)}</Text>
+                <Text style={[styles.presetName, name === p.name && { color: C.primaryText }]}>{t(p.name)}</Text>
                 <Text style={styles.presetAmount}>{peso(p.amount)}</Text>
               </Pressable>
             ))}
           </View>
           <View style={styles.field}>
             <Text style={styles.label}>{t("Saving for")}</Text>
-            <TextInput value={name} onChangeText={setName} placeholder={t("e.g. New phone")} placeholderTextColor={C.faint} style={styles.input} />
+            <TextInput accessibilityLabel={t('Saving for')} value={name} onChangeText={setName} placeholder={t("e.g. New phone")} placeholderTextColor={C.faint} style={styles.input} />
           </View>
           <View style={styles.field}>
             <Text style={styles.label}>{t("Target amount (₱)")}</Text>
             <TextInput
               value={amount}
               onChangeText={(t) => setAmount(t.replace(/\D/g, ''))}
+              accessibilityLabel={t("Target amount (₱)")}
               placeholder="30000"
               placeholderTextColor={C.faint}
               keyboardType="number-pad"

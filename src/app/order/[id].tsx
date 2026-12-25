@@ -23,6 +23,7 @@ import { useNow } from '../../lib/hooks';
 import { canReturn, isLate, orderStatus, routeProgress, timeline } from '../../lib/orders';
 import { COINS_PER_REVIEW, Order, keptInWallet, useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
+import { choice, heading } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -33,7 +34,7 @@ export default function OrderScreen() {
   if (!order) {
     return (
       <View style={{ flex: 1 }}>
-        <Header title="Order" />
+        <Header title={t("Order Details")} />
         <EmptyState icon="cube-outline" title={t("Order not found")} />
       </View>
     );
@@ -63,7 +64,7 @@ function Celebrate({ order, onDone }: { order: Order; onDone: () => void }) {
           <Animated.View entering={ZoomIn.springify().damping(9)} style={styles.check}>
             <Ionicons name="checkmark" size={64} color={C.primary} />
           </Animated.View>
-          <Animated.Text entering={FadeInDown.delay(200)} style={styles.bigTitle}>
+          <Animated.Text {...heading(1)} entering={FadeInDown.delay(200)} style={styles.bigTitle}>
             {t("Order placed!")}
           </Animated.Text>
           <Animated.Text entering={FadeInDown.delay(300)} style={styles.sub}>
@@ -153,7 +154,7 @@ function OrderDetail({ order }: { order: Order }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 90 + insets.bottom }}>
         <Wrap>
           <LinearGradient colors={status === 'cancelled' || status === 'returned' ? ['#71717A', '#A1A1AA'] : C.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.statusBanner}>
-            <View style={{ flex: 1 }}>
+            <View role="status" aria-live="polite" style={{ flex: 1 }}>
               <Text style={styles.statusTitle}>{t(b.title)}</Text>
               <Text style={styles.statusSub}>{t(b.sub)}</Text>
             </View>
@@ -162,7 +163,7 @@ function OrderDetail({ order }: { order: Order }) {
 
           {isLate(order) && steps.some((s) => s.title === 'Delivery delayed') && (
             <Pressable accessibilityRole="button" style={styles.late} onPress={() => router.push('/vouchers')}>
-              <Ionicons name="time-outline" size={18} color={C.preferred} />
+              <Ionicons name="time-outline" size={18} color={C.preferredText} />
               <Text style={{ flex: 1, fontSize: 12, color: C.coinText }}>
                 {t('This parcel ran late, so we added a ₱50 voucher (LATE50) to your account.')}
               </Text>
@@ -172,13 +173,13 @@ function OrderDetail({ order }: { order: Order }) {
 
           {route && (
             <View style={styles.card}>
-              <Text style={[styles.cardTitle, { marginBottom: 8 }]}>{t("Live Tracking")}</Text>
+              <Text {...heading(2)} style={[styles.cardTitle, { marginBottom: 8 }]}>{t("Live Tracking")}</Text>
               <ParcelMap orderId={order.id} {...route} />
             </View>
           )}
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t("Shipping Information")}</Text>
+            <Text {...heading(2)} style={styles.cardTitle}>{t("Shipping Information")}</Text>
             <Text style={styles.small}>{t('Pabili Xpress • Tracking no. {no}', { no: `${order.id.slice(2)}PH` })}</Text>
             <View style={{ marginTop: 12 }}>
               {steps.map((s, i) => (
@@ -188,7 +189,7 @@ function OrderDetail({ order }: { order: Order }) {
                     {i < steps.length - 1 && <View style={styles.stepLine} />}
                   </View>
                   <View style={{ flex: 1, paddingBottom: 14 }}>
-                    <Text style={[styles.stepTitle, i === 0 && { color: status === 'cancelled' ? C.text : C.ship, fontWeight: '600' }]}>
+                    <Text style={[styles.stepTitle, i === 0 && { color: status === 'cancelled' ? C.text : C.shipText, fontWeight: '600' }]}>
                       {t(s.title)}
                     </Text>
                     <Text style={styles.small}>{t(s.detail)}</Text>
@@ -216,9 +217,9 @@ function OrderDetail({ order }: { order: Order }) {
           )}
 
           <View style={[styles.card, { flexDirection: 'row', gap: 10 }]}>
-            <Ionicons name="location-outline" size={18} color={C.primary} />
+            <Ionicons name="location-outline" size={18} color={C.primaryText} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.cardTitle}>{t("Delivery Address")}</Text>
+              <Text {...heading(2)} style={styles.cardTitle}>{t("Delivery Address")}</Text>
               <Text style={{ fontSize: 13, color: C.text }}>
                 {order.address.name} {order.address.phone}
               </Text>
@@ -314,15 +315,15 @@ function OrderDetail({ order }: { order: Order }) {
         </Wrap>
       </View>
 
-      <Sheet open={returning} onClose={() => setReturning(false)}>
+      <Sheet label={t('Return/Refund')} open={returning} onClose={() => setReturning(false)}>
         <View style={{ padding: 16, gap: 4 }}>
-          <Text style={styles.sheetTitle}>{t("Return/Refund")}</Text>
+          <Text {...heading(2)} style={styles.sheetTitle}>{t("Return/Refund")}</Text>
           <Text style={styles.small}>{t("Free returns within 15 days (Pabili time: 15 minutes). Your refund is ₱0, as always.")}</Text>
         </View>
         {RETURN_REASONS.map((r) => (
-          <Pressable accessibilityRole="button" key={r} style={styles.reason} onPress={() => setReason(r)}>
+          <Pressable {...choice('radio', reason === r)} key={r} style={styles.reason} onPress={() => setReason(r)}>
             <Text style={{ flex: 1, fontSize: 14, color: C.text }}>{t(r)}</Text>
-            <Ionicons name={reason === r ? 'radio-button-on' : 'radio-button-off'} size={20} color={reason === r ? C.primary : C.faint} />
+            <Ionicons name={reason === r ? 'radio-button-on' : 'radio-button-off'} size={20} color={reason === r ? C.primaryText : C.faint} />
           </Pressable>
         ))}
         <View style={{ padding: 16 }}>

@@ -12,6 +12,7 @@ import { dateTime } from '../../lib/format';
 import { NotifKind } from '../../lib/notifications';
 import { useNotifications } from '../../lib/useNotifications';
 import { useShop } from '../../store/useShop';
+import { choice, heading } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -41,15 +42,15 @@ export default function Notifications() {
     <View style={{ flex: 1 }}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <Wrap style={styles.headerRow}>
-          <Text style={styles.title}>{t("Notifications")}</Text>
+          <Text {...heading(1)} style={styles.title}>{t("Notifications")}</Text>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/chats')} accessibilityLabel={t("Chats")} style={{ marginRight: 14 }}>
-            <Ionicons name="chatbubbles-outline" size={24} color={C.primary} />
+            <Ionicons name="chatbubbles-outline" size={24} color={C.primaryText} />
           </Pressable>
-          <CartButton color={C.primary} />
+          <CartButton color={C.primaryText} />
         </Wrap>
         <Wrap style={styles.filters}>
           {FILTERS.map((f) => (
-            <Pressable accessibilityRole="button" key={f.id} onPress={() => setFilter(f.id)} style={[styles.chip, filter === f.id && styles.chipOn]}>
+            <Pressable {...choice('radio', filter === f.id)} key={f.id} onPress={() => setFilter(f.id)} style={[styles.chip, filter === f.id && styles.chipOn]}>
               <Text style={[styles.chipText, filter === f.id && { color: '#fff' }]}>{t(f.label)}</Text>
             </Pressable>
           ))}
@@ -80,7 +81,7 @@ export default function Notifications() {
                     <Text style={styles.time}>{dateTime(n.at)}</Text>
                   </View>
                   {n.product && <ProductImage emoji={n.product.emoji} gradient={n.product.gradient} size={52} radius={R.sm} />}
-                  {unread && <View style={styles.dot} />}
+                  {unread && <View accessibilityRole="image" accessibilityLabel={t('Unread')} style={styles.dot} />}
                 </Pressable>
               );
             })

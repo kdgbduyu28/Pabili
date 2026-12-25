@@ -48,6 +48,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
       onResponderMove={pick}
       onResponderRelease={() => setActive(null)}
       onResponderTerminate={() => setActive(null)}
+      accessibilityRole="image"
       accessibilityLabel={t('Price over the last 30 days: lowest {lo}, highest {hi}, today {now}', { lo: peso(lo), hi: peso(hi), now: peso(prices[today]) })}
       style={{ height: H + 18 }}
     >
@@ -70,7 +71,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
       )}
       {shown !== null && (
         <View pointerEvents="none" style={[styles.tip, { left: tipLeft }]}>
-          <Text style={styles.tipDate}>{shown === today ? 'Today' : shortDate(new Date(points[shown].at))}</Text>
+          <Text style={styles.tipDate}>{shown === today ? t('Today') : shortDate(new Date(points[shown].at))}</Text>
           <Text style={styles.tipPrice}>{peso(prices[shown])}</Text>
         </View>
       )}
@@ -81,7 +82,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
 const styles = themed(() => ({
   labels: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: PAD_X },
   label: { fontSize: 10, color: C.faint },
-  tip: { position: 'absolute', top: 0, width: 110, backgroundColor: C.text, borderRadius: 6, paddingVertical: 4, alignItems: 'center' },
+  tip: { position: 'absolute', top: 0, width: 110, backgroundColor: '#1F2328', borderRadius: 6, paddingVertical: 4, alignItems: 'center' },
   tipDate: { color: '#D4D4D8', fontSize: 10 },
   tipPrice: { color: '#fff', fontSize: 13, fontWeight: '700' },
 }));

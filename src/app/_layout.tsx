@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, Text, useColorScheme, View } from 'react-native';
+import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Notifier } from '../components/Notifier';
@@ -28,6 +28,10 @@ export default function RootLayout() {
   // the whole app so every screen and cached style picks up the change.
   setScheme(scheme);
   setLang(lang);
+  // Screen readers pick their voice from the page language.
+  useEffect(() => {
+    if (Platform.OS === 'web') document.documentElement.lang = lang;
+  }, [lang]);
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,

@@ -10,6 +10,7 @@ import { unitPrice } from '../data/promos';
 import { tap } from '../lib/haptics';
 import { useNow } from '../lib/hooks';
 import { useShop } from '../store/useShop';
+import { choice } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -54,10 +55,9 @@ export default function Likes() {
                         setFilter(f.id);
                       }}
                       style={[styles.chip, on && styles.chipOn]}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected: on }}
+                      {...choice('radio', on)}
                     >
-                      <Text style={[styles.chipText, on && { color: C.primary, fontWeight: '600' }]}>
+                      <Text style={[styles.chipText, on && { color: C.primaryText, fontWeight: '600' }]}>
                         {t(f.label)} ({counts[f.id]})
                       </Text>
                     </Pressable>

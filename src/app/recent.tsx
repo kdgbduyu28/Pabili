@@ -58,6 +58,6 @@ export default function RecentlyViewed() {
 }
 
 const styles = themed(() => ({
-  clear: { color: C.primary, fontSize: 14, fontWeight: '600' },
+  clear: { color: C.primaryText, fontSize: 14, fontWeight: '600' },
   note: { fontSize: 12, color: C.muted, paddingHorizontal: 12, paddingVertical: 10 },
 }));

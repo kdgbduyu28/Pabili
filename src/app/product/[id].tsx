@@ -36,6 +36,7 @@ import { bump, success, tap, warn } from '../../lib/haptics';
 import { useGrid, useMeasuredWidth, useNow } from '../../lib/hooks';
 import { Question, useShop } from '../../store/useShop';
 import { toast, useUi } from '../../store/useUi';
+import { choice, heading } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -220,7 +221,7 @@ function ProductDetail({ p }: { p: Product }) {
           <Price value={lo} size={26} />
           {hi > lo && <Text style={styles.priceHi}> - {peso(hi)}</Text>}
           {pct > 0 && <Text style={styles.orig}>{peso(original)}</Text>}
-          {pct > 0 && <Tag text={`-${pct}%`} color={C.primary} bg="#FFE5E9" style={{ marginLeft: 6 }} />}
+          {pct > 0 && <Tag text={`-${pct}%`} color={C.mall} bg="#FFE5E9" style={{ marginLeft: 6 }} />}
         </View>
         {(today.drop > 0 || today.mega) && (
           <View style={[styles.flashLeftRow, { gap: 6 }]}>
@@ -230,13 +231,13 @@ function ProductDetail({ p }: { p: Product }) {
         )}
         {flash && (
           <View style={styles.flashLeftRow}>
-            <Ionicons name="flame" size={14} color={C.primary} />
+            <Ionicons name="flame" size={14} color={C.primaryText} />
             <Text style={styles.flashLeft}>
               {Math.round(flashProgress(flash, now) * 100)}% claimed. Grab it before it's gone!
             </Text>
           </View>
         )}
-        <Text style={styles.title}>
+        <Text {...heading(1)} style={styles.title}>
           {shop.mall || shop.preferred ? (
             <Text style={[styles.inlineTag, { backgroundColor: shop.mall ? C.mall : C.preferred }]}>
               {shop.mall ? ' Mall ' : ' Preferred '}
@@ -260,7 +261,7 @@ function ProductDetail({ p }: { p: Product }) {
               if (!liked) toast('Added to My Likes', 'heart');
             }}
           >
-            <Ionicons name={liked ? 'heart' : 'heart-outline'} size={24} color={liked ? C.primary : C.muted} />
+            <Ionicons name={liked ? 'heart' : 'heart-outline'} size={24} color={liked ? C.primaryText : C.muted} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -278,7 +279,7 @@ function ProductDetail({ p }: { p: Product }) {
               if (r === 'added') toast(t('Added to Compare ({n}/3)', { n: compareCount + 1 }), 'git-compare');
             }}
           >
-            <Ionicons name={comparing ? 'git-compare' : 'git-compare-outline'} size={24} color={comparing ? C.primary : C.muted} />
+            <Ionicons name={comparing ? 'git-compare' : 'git-compare-outline'} size={24} color={comparing ? C.primaryText : C.muted} />
           </Pressable>
         </View>
       </View>
@@ -294,8 +295,8 @@ function ProductDetail({ p }: { p: Product }) {
           }}
         >
           <InfoRow icon="pricetags-outline" title={t("Shop Vouchers")}>
-            <Tag text={`${peso(sv.value)} off ${peso(sv.minSpend)}`} color={C.primary} border={C.primary} />
-            <Text style={[styles.small, { color: shopClaimed ? C.muted : C.primary, fontWeight: '600' }]}>
+            <Tag text={`${peso(sv.value)} off ${peso(sv.minSpend)}`} color={C.primaryText} border={C.primary} />
+            <Text style={[styles.small, { color: shopClaimed ? C.muted : C.primaryText, fontWeight: '600' }]}>
               {shopClaimed ? t("Claimed") : t("Tap to claim")}
             </Text>
           </InfoRow>
@@ -383,7 +384,7 @@ function ProductDetail({ p }: { p: Product }) {
             </View>
             <View style={styles.fbtBar}>
               <Text style={{ flex: 1, fontSize: 13, color: C.text }}>
-                {t('Total for 3:')} <Text style={{ color: C.primary, fontWeight: '700' }}>{peso([p, ...fbt].reduce((n, x) => n + unitPrice(x, {}, now).price, 0))}</Text>
+                {t('Total for 3:')} <Text style={{ color: C.primaryText, fontWeight: '700' }}>{peso([p, ...fbt].reduce((n, x) => n + unitPrice(x, {}, now).price, 0))}</Text>
               </Text>
               <Button
                 title={t("Add all 3 to cart")}
@@ -425,11 +426,11 @@ function ProductDetail({ p }: { p: Product }) {
               )}
               <PriceChart points={history} />
               <Pressable accessibilityRole="button" style={styles.alertRow} onPress={() => setAlertOpen(true)}>
-                <Ionicons name={priceTarget ? 'notifications' : 'notifications-outline'} size={18} color={C.primary} />
+                <Ionicons name={priceTarget ? 'notifications' : 'notifications-outline'} size={18} color={C.primaryText} />
                 <Text style={[styles.small, { flex: 1, color: C.text }]}>
                   {priceTarget ? t('Price alert at {price} or less', { price: peso(priceTarget) }) : t('Set a price alert')}
                 </Text>
-                <Text style={[styles.small, { color: C.primary, fontWeight: '600' }]}>{priceTarget ? t('Change') : t('Set')}</Text>
+                <Text style={[styles.small, { color: C.primaryText, fontWeight: '600' }]}>{priceTarget ? t('Change') : t('Set')}</Text>
               </Pressable>
             </View>
           </View>
@@ -486,7 +487,7 @@ function ProductDetail({ p }: { p: Product }) {
                   {q.q}
                 </Text>
                 <Text style={styles.aText}>
-                  <Text style={[styles.qBadge, { color: C.ship }]}>A </Text>
+                  <Text style={[styles.qBadge, { color: C.shipText }]}>A </Text>
                   {q.a || t('The seller is typing an answer…')}
                 </Text>
                 <Text style={[styles.small, { color: C.faint }]}>
@@ -500,6 +501,7 @@ function ProductDetail({ p }: { p: Product }) {
                 value={question}
                 onChangeText={setQuestion}
                 onSubmitEditing={ask}
+                accessibilityLabel={t("Ask the seller a question")}
                 placeholder={t("Ask the seller a question")}
                 placeholderTextColor={C.faint}
                 returnKeyType="send"
@@ -540,8 +542,8 @@ function ProductDetail({ p }: { p: Product }) {
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom }]}>
         <Wrap style={{ flexDirection: 'row', height: 56 }}>
           <Pressable accessibilityRole="button" style={styles.barBtn} onPress={() => router.push(`/chat/${shop.id}?product=${p.id}`)}>
-            <Ionicons name="chatbubble-ellipses-outline" size={22} color={C.ship} />
-            <Text style={[styles.barBtnText, { color: C.ship }]}>{t("Chat")}</Text>
+            <Ionicons name="chatbubble-ellipses-outline" size={22} color={C.shipText} />
+            <Text style={[styles.barBtnText, { color: C.shipText }]}>{t("Chat")}</Text>
           </Pressable>
           <View style={styles.divider} />
           {out ? (
@@ -566,8 +568,8 @@ function ProductDetail({ p }: { p: Product }) {
           ) : (
             <>
               <Pressable accessibilityRole="button" style={styles.barBtn} onPress={() => open('cart')}>
-                <Ionicons name="cart-outline" size={22} color={C.ship} />
-                <Text style={[styles.barBtnText, { color: C.ship }]}>{t("Add to Cart")}</Text>
+                <Ionicons name="cart-outline" size={22} color={C.shipText} />
+                <Text style={[styles.barBtnText, { color: C.shipText }]}>{t("Add to Cart")}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" style={{ flex: 2 }} onPress={() => open('buy')}>
                 <LinearGradient colors={C.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.buyNow}>
@@ -580,7 +582,7 @@ function ProductDetail({ p }: { p: Product }) {
         </Wrap>
       </View>
 
-      <Sheet open={mode !== null} onClose={() => setMode(null)}>
+      <Sheet label={mode === 'buy' ? t('Buy Now') : t('Add to Cart')} open={mode !== null} onClose={() => setMode(null)}>
         <View style={styles.sheetHead}>
           <ProductImage emoji={p.emoji} gradient={p.gradient} size={96} radius={R.sm} style={{ marginTop: -36 }} />
           <View style={{ flex: 1, justifyContent: 'flex-end', gap: 4 }}>
@@ -598,13 +600,13 @@ function ProductDetail({ p }: { p: Product }) {
         <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ paddingHorizontal: 14 }}>
           {p.variants.map((g) => (
             <View key={g.name} style={{ marginBottom: 14 }}>
-              <Text style={styles.groupName}>{g.name}</Text>
-              <View style={styles.options}>
+              <Text style={styles.groupName}>{t(g.name)}</Text>
+              <View accessibilityRole="radiogroup" accessibilityLabel={t(g.name)} style={styles.options}>
                 {g.options.map((o) => {
                   const on = choice[g.name] === o;
                   return (
                     <Pressable
-                      accessibilityRole="button"
+                      {...choice('radio', on)}
                       key={o}
                       onPress={() => {
                         tap();
@@ -612,7 +614,7 @@ function ProductDetail({ p }: { p: Product }) {
                       }}
                       style={[styles.option, on && styles.optionOn]}
                     >
-                      <Text style={[styles.optionText, on && { color: C.primary }]}>{o}</Text>
+                      <Text style={[styles.optionText, on && { color: C.primaryText, fontWeight: '700' }]}>{o}</Text>
                     </Pressable>
                   );
                 })}
@@ -632,10 +634,10 @@ function ProductDetail({ p }: { p: Product }) {
           </Pressable>
         </View>
       </Sheet>
-      <Sheet open={chartOpen} onClose={() => setChartOpen(false)}>
+      <Sheet label={t('Size Chart')} open={chartOpen} onClose={() => setChartOpen(false)}>
         {chart && (
           <View style={{ padding: 16 }}>
-            <Text style={{ fontSize: 17, fontWeight: '700', color: C.text, marginBottom: 12 }}>{t("Size Chart")}</Text>
+            <Text {...heading(2)} style={{ fontSize: 17, fontWeight: '700', color: C.text, marginBottom: 12 }}>{t("Size Chart")}</Text>
             <View style={styles.chartRow}>
               {chart.columns.map((c) => (
                 <Text key={c} style={[styles.chartCell, styles.chartHead]}>
@@ -657,9 +659,9 @@ function ProductDetail({ p }: { p: Product }) {
         )}
       </Sheet>
 
-      <Sheet open={alertOpen} onClose={() => setAlertOpen(false)}>
+      <Sheet label={t('Price Alert')} open={alertOpen} onClose={() => setAlertOpen(false)}>
         <View style={styles.alertHead}>
-          <Text style={styles.alertTitle}>{t('Price Alert')}</Text>
+          <Text {...heading(2)} style={styles.alertTitle}>{t('Price Alert')}</Text>
           <Pressable accessibilityRole="button" onPress={() => setAlertOpen(false)} hitSlop={10} accessibilityLabel={t('Close')}>
             <Ionicons name="close" size={22} color={C.muted} />
           </Pressable>
@@ -670,8 +672,8 @@ function ProductDetail({ p }: { p: Product }) {
           </Text>
           <View style={styles.options}>
             {targets.map((x) => (
-              <Pressable accessibilityRole="button" key={x} onPress={() => saveAlert(x)} style={[styles.option, priceTarget === x && styles.optionOn]}>
-                <Text style={[styles.optionText, priceTarget === x && { color: C.primary }]}>
+              <Pressable {...choice('radio', priceTarget === x)} key={x} onPress={() => saveAlert(x)} style={[styles.option, priceTarget === x && styles.optionOn]}>
+                <Text style={[styles.optionText, priceTarget === x && { color: C.primaryText }]}>
                   {peso(x)}
                   {x === histLow.price ? ` · ${t('30-day low')}` : ''}
                 </Text>
@@ -683,6 +685,7 @@ function ProductDetail({ p }: { p: Product }) {
               value={customTarget}
               onChangeText={(v) => setCustomTarget(v.replace(/[^0-9]/g, ''))}
               onSubmitEditing={() => saveAlert(Number(customTarget))}
+              accessibilityLabel={t('Or type your own price')}
               placeholder={t('Or type your own price')}
               placeholderTextColor={C.faint}
               keyboardType="number-pad"
@@ -721,7 +724,7 @@ function InfoRow({
 }) {
   return (
     <View style={styles.infoRow}>
-      <Ionicons name={icon} size={18} color={C.ship} style={{ marginTop: 1 }} />
+      <Ionicons name={icon} size={18} color={C.shipText} style={{ marginTop: 1 }} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={{ fontSize: 13, color: C.text, fontWeight: '500' }}>{title}</Text>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>{children}</View>
@@ -739,10 +742,10 @@ const styles = themed(() => ({
   flashBarTitle: { color: '#fff', fontWeight: '900', fontStyle: 'italic', fontSize: 15 },
   flashEnds: { color: '#fff', fontSize: 11, fontWeight: '700' },
   priceRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', paddingHorizontal: 12, paddingTop: 12 },
-  priceHi: { color: C.primary, fontSize: 20, fontWeight: '600' },
+  priceHi: { color: C.primaryText, fontSize: 20, fontWeight: '600' },
   orig: { color: C.faint, textDecorationLine: 'line-through', fontSize: 13, marginLeft: 8 },
   flashLeftRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, marginTop: 4 },
-  flashLeft: { color: C.primary, fontSize: 12 },
+  flashLeft: { color: C.primaryText, fontSize: 12 },
   title: { fontSize: 16, lineHeight: 22, color: C.text, paddingHorizontal: 12, marginTop: 8 },
   inlineTag: { color: '#fff', fontSize: 11, fontWeight: '700' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 12 },
@@ -753,7 +756,7 @@ const styles = themed(() => ({
   shopName: { fontSize: 15, fontWeight: '600', color: C.text },
   desc: { fontSize: 13, lineHeight: 20, color: C.text, paddingHorizontal: 12, paddingBottom: 16 },
   review: { flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
-  reviewAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.faint, alignItems: 'center', justifyContent: 'center' },
+  reviewAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.neutral, alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', top: 0, left: 0, right: 0 },
   topBarRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
@@ -790,7 +793,7 @@ const styles = themed(() => ({
   fbt: { flexDirection: 'row', paddingHorizontal: 12, gap: 6 },
   fbtItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   fbtPlus: { marginTop: 32 },
-  fbtPrice: { position: 'absolute', bottom: 4, left: 4, backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 3, paddingHorizontal: 4, fontSize: 11, color: C.primary, fontWeight: '700' },
+  fbtPrice: { position: 'absolute', bottom: 4, left: 4, backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 3, paddingHorizontal: 4, fontSize: 11, color: C.primaryText, fontWeight: '700' },
   fbtBar: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   chartRow: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   chartCell: { flex: 1, paddingVertical: 8, fontSize: 13, color: C.text, textAlign: 'center' },
@@ -801,7 +804,7 @@ const styles = themed(() => ({
   qa: { paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line, gap: 4 },
   qText: { fontSize: 13, color: C.text, fontWeight: '600' },
   aText: { fontSize: 13, color: C.text },
-  qBadge: { color: C.primary, fontWeight: '900' },
+  qBadge: { color: C.primaryText, fontWeight: '900' },
   askRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   askInput: { flex: 1, height: 36, backgroundColor: C.surface, borderRadius: 18, paddingHorizontal: 14, fontSize: 13, color: C.text },
   qtyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 },

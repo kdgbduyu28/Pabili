@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { Product, SHOPS, getShop } from '../data/catalog';
 import { unitPrice } from '../data/promos';
 import { tap } from '../lib/haptics';
+import { choice, heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { Button, EmptyState } from './bits';
 import { Wrap } from './Page';
@@ -75,14 +76,16 @@ export function Browse({ products, top, empty }: { products: Product[]; top?: Re
               setOpen(true);
             }}
           >
-            <Ionicons name="funnel-outline" size={16} color={active ? C.primary : C.text} />
-            <Text style={[styles.filterText, active > 0 && { color: C.primary }]}>{active ? t('Filter ({n})', { n: active }) : t('Filter')}</Text>
+            <Ionicons name="funnel-outline" size={16} color={active ? C.primaryText : C.text} />
+            <Text style={[styles.filterText, active > 0 && { color: C.primaryText }]}>{active ? t('Filter ({n})', { n: active }) : t('Filter')}</Text>
           </Pressable>
         </Wrap>
         <Wrap>
           {sorted.length ? (
             <>
-              <Text style={styles.count}>{sorted.length} products</Text>
+              <Text aria-live="polite" style={styles.count}>
+                {t(sorted.length === 1 ? '{n} product' : '{n} products', { n: sorted.length })}
+              </Text>
               <ProductGrid products={sorted} />
             </>
           ) : (
@@ -98,9 +101,9 @@ export function Browse({ products, top, empty }: { products: Product[]; top?: Re
         </Wrap>
       </ScrollView>
 
-      <Sheet open={open} onClose={() => setOpen(false)}>
+      <Sheet label={t('Search Filter')} open={open} onClose={() => setOpen(false)}>
         <ScrollView style={{ maxHeight: 520 }} contentContainerStyle={{ padding: 16, gap: 18 }} keyboardShouldPersistTaps="handled">
-          <Text style={styles.sheetTitle}>{t("Search Filter")}</Text>
+          <Text {...heading(2)} style={styles.sheetTitle}>{t("Search Filter")}</Text>
 
           <Group title={t("Price Range (₱)")}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -108,6 +111,7 @@ export function Browse({ products, top, empty }: { products: Product[]; top?: Re
                 value={draft.min}
                 onChangeText={(t) => setDraft((d) => ({ ...d, min: t.replace(/\D/g, '') }))}
                 placeholder="MIN"
+                accessibilityLabel={t('Lowest price')}
                 placeholderTextColor={C.faint}
                 keyboardType="number-pad"
                 style={styles.input}
@@ -117,6 +121,7 @@ export function Browse({ products, top, empty }: { products: Product[]; top?: Re
                 value={draft.max}
                 onChangeText={(t) => setDraft((d) => ({ ...d, max: t.replace(/\D/g, '') }))}
                 placeholder="MAX"
+                accessibilityLabel={t('Highest price')}
                 placeholderTextColor={C.faint}
                 keyboardType="number-pad"
                 style={styles.input}
@@ -126,8 +131,8 @@ export function Browse({ products, top, empty }: { products: Product[]; top?: Re
 
           <Group title={t("Rating")}>
             {[4.5, 4, 0].map((r) => (
-              <Chip key={r} on={draft.rating === r} onPress={() => setDraft((d) => ({ ...d, rating: r }))}>
-                {r ? `${r} stars & up` : 'Any'}
+              <Chip key={r} kind="radio" on={draft.rating === r} onPress={() => setDraft((d) => ({ ...d, rating: r }))}>
+                {r ? t('{n} stars & up', { n: r }) : t('Any')}
               </Chip>
             ))}
           </Group>
@@ -178,23 +183,23 @@ export function Browse({ products, top, empty }: { products: Product[]; top?: Re
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={{ gap: 10 }}>
-      <Text style={styles.groupTitle}>{title}</Text>
+      <Text {...heading(3)} style={styles.groupTitle}>{title}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>
     </View>
   );
 }
 
-function Chip({ on, onPress, children }: { on: boolean; onPress: () => void; children: ReactNode }) {
+function Chip({ on, onPress, children, kind = 'checkbox' }: { on: boolean; onPress: () => void; children: ReactNode; kind?: 'radio' | 'checkbox' }) {
   return (
     <Pressable
-      accessibilityRole="button"
+      {...choice(kind, on)}
       onPress={() => {
         tap();
         onPress();
       }}
       style={[styles.chip, on && styles.chipOn]}
     >
-      <Text style={[styles.chipText, on && { color: C.primary }]}>{children}</Text>
+      <Text style={[styles.chipText, on && { color: C.primaryText, fontWeight: '700' }]}>{children}</Text>
     </Pressable>
   );
 }

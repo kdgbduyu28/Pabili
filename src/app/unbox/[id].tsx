@@ -25,6 +25,7 @@ import { useNow } from '../../lib/hooks';
 import { deliveredAt, orderStatus } from '../../lib/orders';
 import { play } from '../../lib/sound';
 import { COINS_PER_REVIEW, useShop } from '../../store/useShop';
+import { heading } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -115,8 +116,8 @@ export default function Unbox() {
       </View>
       <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', paddingBottom: insets.bottom + 24 }}>
         <Wrap style={{ maxWidth: 520, alignItems: 'center', paddingHorizontal: 20 }}>
-          <Text style={styles.title}>{open ? t("Your haul is here!") : t("Your parcel has arrived")}</Text>
-          <Text style={styles.sub}>
+          <Text {...heading(1)} style={styles.title}>{open ? t("Your haul is here!") : t("Your parcel has arrived")}</Text>
+          <Text aria-live="polite" style={styles.sub}>
             {open ? t(items.length > 1 ? '{n} items from order {id}' : '{n} item from order {id}', { n: items.length, id: order.id }) : t(TAPS - taps === 1 ? 'Tap the box {n} more time to open it' : 'Tap the box {n} more times to open it', { n: TAPS - taps })}
           </Text>
 

@@ -5,6 +5,7 @@ import { ACHIEVEMENTS } from '../lib/achievements';
 import { dateTime } from '../lib/format';
 import { useMeasuredWidth } from '../lib/hooks';
 import { useShop } from '../store/useShop';
+import { progress } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -22,12 +23,12 @@ export default function Achievements() {
       <ScrollView>
         <Wrap>
           <View style={styles.summary}>
-            <Ionicons name="trophy" size={34} color={C.coin} />
+            <Ionicons name="trophy" size={34} color={C.coinText} />
             <View style={{ flex: 1 }}>
               <Text style={styles.count}>
                 {t('{n} of {total} unlocked', { n: count, total: ACHIEVEMENTS.length })}
               </Text>
-              <View style={styles.track}>
+              <View {...progress(t('Achievements'), count / ACHIEVEMENTS.length)} style={styles.track}>
                 <View style={[styles.fill, { width: `${Math.round((count / ACHIEVEMENTS.length) * 100)}%` }]} />
               </View>
             </View>

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Product } from '../data/catalog';
 import { unitPrice } from '../data/promos';
 import { GRID_GAP, GRID_PAD, gridFor, useMeasuredWidth, useNow } from '../lib/hooks';
+import { choice } from '../lib/a11y';
 import { C, themed } from '../theme';
 import { ProductCard } from './ProductCard';
 import { t } from '../i18n';
@@ -38,15 +39,15 @@ export function SortBar({ sort, onChange }: { sort: Sort; onChange: (s: Sort) =>
     { id: 'relevance', label: 'Relevance' },
     { id: 'latest', label: 'Latest' },
     { id: 'sales', label: 'Top Sales' },
-    { id: 'price', label: sort === 'price_desc' ? t("Price ↓") : t("Price ↑") },
+    { id: 'price', label: sort === 'price_desc' ? t('Price ↓') : t('Price ↑') },
   ];
   return (
-    <View style={styles.sortBar}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={t('Sort by')} style={styles.sortBar}>
       {tabs.map((opt) => {
         const active = opt.id === 'price' ? sort.startsWith('price') : sort === opt.id;
         return (
           <Pressable
-            accessibilityRole="button"
+            {...choice('radio', active)}
             key={opt.id}
             style={[styles.sortTab, active && styles.sortActive]}
             onPress={() => {
@@ -54,7 +55,7 @@ export function SortBar({ sort, onChange }: { sort: Sort; onChange: (s: Sort) =>
               else onChange(opt.id);
             }}
           >
-            <Text style={[styles.sortText, active && { color: C.primary, fontWeight: '600' }]}>{t(opt.label)}</Text>
+            <Text style={[styles.sortText, active && { color: C.primaryText, fontWeight: '600' }]}>{t(opt.label)}</Text>
           </Pressable>
         );
       })}

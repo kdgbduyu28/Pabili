@@ -153,7 +153,7 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
       <Wrap style={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 10, gap: 10 }}>
         {voucherUp && (
           <Animated.View entering={FadeInDown} exiting={FadeOut} style={styles.voucher}>
-            <Ionicons name="ticket" size={22} color={C.primary} />
+            <Ionicons name="ticket" size={22} color={C.primaryText} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '800', color: C.text }}>₱30 Live Voucher</Text>
               <Text style={{ fontSize: 11, color: C.muted }}>{t("Only for viewers right now · Min. spend ₱199")}</Text>
@@ -183,30 +183,33 @@ function Room({ stream }: { stream: NonNullable<ReturnType<typeof getStream>> })
           ))}
         </View>
 
-        <Pressable accessibilityRole="button" style={styles.pinned} onPress={() => router.push(`/product/${product.id}`)}>
-          <ProductImage emoji={product.emoji} gradient={product.gradient} size={64} radius={R.sm} />
-          <View style={{ flex: 1, gap: 3 }}>
-            <Text numberOfLines={1} style={{ fontSize: 13, color: C.text }}>
-              {product.title}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-              <Text style={{ color: C.primary, fontWeight: '800', fontSize: 17 }}>{peso(price)}</Text>
-              <Text style={styles.strike}>{peso(product.originalPrice)}</Text>
+        <View style={styles.pinned}>
+          <Pressable accessibilityRole="button" style={styles.pinnedMain} onPress={() => router.push(`/product/${product.id}`)}>
+            <ProductImage emoji={product.emoji} gradient={product.gradient} size={64} radius={R.sm} />
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text numberOfLines={1} style={{ fontSize: 13, color: C.text }}>
+                {product.title}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                <Text style={{ color: C.primaryText, fontWeight: '800', fontSize: 17 }}>{peso(price)}</Text>
+                <Text style={styles.strike}>{peso(product.originalPrice)}</Text>
+              </View>
+              <Text style={{ fontSize: 11, color: C.primaryText }}>
+                Only {stock} left at this price · next item in {Math.ceil(endsIn / 1000)}s
+              </Text>
             </View>
-            <Text style={{ fontSize: 11, color: C.primary }}>
-              Only {stock} left at this price · next item in {Math.ceil(endsIn / 1000)}s
-            </Text>
-          </View>
+          </Pressable>
           <Pressable accessibilityRole="button" onPress={mine} style={styles.mine}>
             <Text style={styles.mineText}>{t("Mine!")}</Text>
           </Pressable>
-        </Pressable>
+        </View>
 
         <View style={styles.inputRow}>
           <TextInput
             value={text}
             onChangeText={setText}
             onSubmitEditing={send}
+            accessibilityLabel={t("Say something…")}
             placeholder={t("Say something…")}
             placeholderTextColor="rgba(255,255,255,0.7)"
             returnKeyType="send"
@@ -291,6 +294,7 @@ const styles = themed(() => ({
   commentName: { color: '#FECDD3', fontWeight: '700' },
   commentText: { color: '#fff', fontSize: 12 },
   pinned: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: R.md, padding: 8 },
+  pinnedMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   strike: { fontSize: 11, color: C.faint, textDecorationLine: 'line-through' },
   mine: { backgroundColor: C.primary, borderRadius: R.md, paddingHorizontal: 16, paddingVertical: 12 },
   mineText: { color: '#fff', fontWeight: '900', fontSize: 15 },

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CATEGORIES } from '../data/catalog';
 import { t } from '../i18n';
 import { tap } from '../lib/haptics';
+import { choice } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 
 export function InterestPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
@@ -12,7 +13,7 @@ export function InterestPicker({ value, onChange }: { value: string[]; onChange:
         const on = value.includes(c.id);
         return (
           <Pressable
-            accessibilityRole="button"
+            {...choice('checkbox', on)}
             key={c.id}
             onPress={() => {
               tap();
@@ -20,7 +21,7 @@ export function InterestPicker({ value, onChange }: { value: string[]; onChange:
             }}
             style={[styles.item, on && styles.itemOn]}
           >
-            <Ionicons name={c.icon} size={26} color={on ? '#fff' : C.primary} />
+            <Ionicons name={c.icon} size={26} color={on ? '#fff' : C.primaryText} />
             <Text style={[styles.label, on && { color: '#fff' }]} numberOfLines={2}>
               {t(c.name)}
             </Text>

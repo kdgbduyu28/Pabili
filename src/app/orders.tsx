@@ -9,6 +9,7 @@ import { getProduct, getShop, variantLabel } from '../data/catalog';
 import { useNow } from '../lib/hooks';
 import { ORDER_TABS, OrderTab, STATUS_LABEL, orderStatus, orderTab } from '../lib/orders';
 import { Order, useShop } from '../store/useShop';
+import { choice } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -45,12 +46,13 @@ export default function Orders() {
             accessibilityRole="button"
             hitSlop={8}
             accessibilityLabel={t('Search orders')}
+            aria-expanded={searching}
             onPress={() => {
               setSearching((x) => !x);
               setQuery('');
             }}
           >
-            <Ionicons name={searching ? 'close' : 'search'} size={22} color={C.primary} />
+            <Ionicons name={searching ? 'close' : 'search'} size={22} color={C.primaryText} />
           </Pressable>
         }
       />
@@ -62,6 +64,7 @@ export default function Orders() {
               value={query}
               onChangeText={setQuery}
               autoFocus
+              accessibilityLabel={t('Product, shop or order ID')}
               placeholder={t('Product, shop or order ID')}
               placeholderTextColor={C.faint}
               returnKeyType="search"
@@ -73,8 +76,8 @@ export default function Orders() {
       <View style={{ backgroundColor: C.card }}>
         <Wrap style={[styles.tabs, !!query.trim() && { opacity: 0.4 }]}>
           {ORDER_TABS.map((opt) => (
-            <Pressable accessibilityRole="button" key={opt.id} style={[styles.tab, tab === opt.id && styles.tabOn]} onPress={() => setTab(opt.id)}>
-              <Text style={[styles.tabText, tab === opt.id && { color: C.primary, fontWeight: '600' }]}>{t(opt.label)}</Text>
+            <Pressable {...choice('radio', tab === opt.id)} key={opt.id} style={[styles.tab, tab === opt.id && styles.tabOn]} onPress={() => setTab(opt.id)}>
+              <Text style={[styles.tabText, tab === opt.id && { color: C.primaryText, fontWeight: '600' }]}>{t(opt.label)}</Text>
             </Pressable>
           ))}
         </Wrap>
@@ -98,43 +101,45 @@ export default function Orders() {
               const p = getProduct(item.productId);
               const more = o.shops.reduce((n, s) => n + s.items.length, 0) - 1;
               return (
-                <Pressable accessibilityRole="button" key={o.id} style={styles.card} onPress={() => router.push(`/order/${o.id}`)}>
-                  <View style={styles.cardHead}>
-                    <ShopTag shop={getShop(first.shopId)} />
-                    <Text style={{ flex: 1, fontWeight: '600', color: C.text }} numberOfLines={1}>
-                      {getShop(first.shopId).name}
-                      {o.shops.length > 1 ? ` +${o.shops.length - 1} shop${o.shops.length > 2 ? 's' : ''}` : ''}
-                    </Text>
-                    <Text style={[styles.status, status === 'cancelled' && { color: C.muted }]}>{STATUS_LABEL[status]}</Text>
-                  </View>
-                  <View style={styles.item}>
-                    {p && <ProductImage emoji={p.emoji} gradient={p.gradient} size={72} radius={R.sm} />}
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <Text numberOfLines={2} style={{ fontSize: 13, color: C.text }}>
-                        {t(item.label)}
+                <View key={o.id} style={styles.card}>
+                  <Pressable accessibilityRole="button" onPress={() => router.push(`/order/${o.id}`)}>
+                    <View style={styles.cardHead}>
+                      <ShopTag shop={getShop(first.shopId)} />
+                      <Text style={{ flex: 1, fontWeight: '600', color: C.text }} numberOfLines={1}>
+                        {getShop(first.shopId).name}
+                        {o.shops.length > 1 ? ` +${o.shops.length - 1} shop${o.shops.length > 2 ? 's' : ''}` : ''}
                       </Text>
-                      {!!variantLabel(item.variant) && <Text style={styles.small}>{t('Variation: {v}', { v: variantLabel(item.variant) })}</Text>}
-                      <Text style={styles.small}>x{item.qty}</Text>
+                      <Text style={[styles.status, status === 'cancelled' && { color: C.muted }]}>{t(STATUS_LABEL[status])}</Text>
                     </View>
-                  </View>
-                  {more > 0 && <Text style={[styles.small, { textAlign: 'center', paddingBottom: 8 }]}>{t(more > 1 ? 'View {n} more items' : 'View {n} more item', { n: more })}</Text>}
-                  <View style={styles.total}>
-                    <Text style={styles.small}>{t("Order Total:")}</Text>
-                    <Price value={o.total} size={15} />
-                  </View>
+                    <View style={styles.item}>
+                      {p && <ProductImage emoji={p.emoji} gradient={p.gradient} size={72} radius={R.sm} />}
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <Text numberOfLines={2} style={{ fontSize: 13, color: C.text }}>
+                          {t(item.label)}
+                        </Text>
+                        {!!variantLabel(item.variant) && <Text style={styles.small}>{t('Variation: {v}', { v: variantLabel(item.variant) })}</Text>}
+                        <Text style={styles.small}>x{item.qty}</Text>
+                      </View>
+                    </View>
+                    {more > 0 && <Text style={[styles.small, { textAlign: 'center', paddingBottom: 8 }]}>{t(more > 1 ? 'View {n} more items' : 'View {n} more item', { n: more })}</Text>}
+                    <View style={styles.total}>
+                      <Text style={styles.small}>{t("Order Total:")}</Text>
+                      <Price value={o.total} size={15} />
+                    </View>
+                  </Pressable>
                   {status === 'delivered' && (
                     <View style={styles.ctaRow}>
-                      <Text style={[styles.small, { flex: 1, color: C.ship }]}>{t("Parcel delivered. Open it to complete your order.")}</Text>
+                      <Text style={[styles.small, { flex: 1, color: C.shipText }]}>{t("Parcel delivered. Open it to complete your order.")}</Text>
                       <Button title={t("Unbox")} icon="gift" small onPress={() => router.push(`/unbox/${o.id}`)} />
                     </View>
                   )}
                   {status === 'completed' && hasUnrated(o) && (
                     <View style={styles.ctaRow}>
-                      <Text style={[styles.small, { flex: 1, color: C.coin }]}>{t("Rate your items to earn coins")}</Text>
+                      <Text style={[styles.small, { flex: 1, color: C.coinText }]}>{t("Rate your items to earn coins")}</Text>
                       <Button title={t("Rate")} small onPress={() => router.push(`/rate/${o.id}`)} />
                     </View>
                   )}
-                </Pressable>
+                </View>
               );
             })
           )}
@@ -153,7 +158,7 @@ const styles = themed(() => ({
   tabText: { fontSize: 13, color: C.text },
   card: { backgroundColor: C.card, marginTop: 8 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 },
-  status: { color: C.primary, fontSize: 12, fontWeight: '600' },
+  status: { color: C.primaryText, fontSize: 12, fontWeight: '600' },
   item: { flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingBottom: 10 },
   small: { fontSize: 12, color: C.muted },
   total: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 6, padding: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },

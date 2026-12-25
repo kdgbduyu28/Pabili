@@ -12,6 +12,7 @@ import { CLIPS } from '../../data/extras';
 import { STREAMS, currentItem, livePrice, viewers } from '../../data/live';
 import { compact, peso } from '../../lib/format';
 import { useMeasuredWidth, useNow } from '../../lib/hooks';
+import { choice } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -29,14 +30,14 @@ export default function LiveList() {
         <Wrap style={styles.headerRow}>
           <View style={styles.segments}>
             {(['live', 'videos'] as const).map((m) => (
-              <Pressable accessibilityRole="button" key={m} onPress={() => setMode(m)} style={[styles.segment, mode === m && styles.segmentOn]}>
+              <Pressable {...choice('radio', mode === m)} key={m} onPress={() => setMode(m)} style={[styles.segment, mode === m && styles.segmentOn]}>
                 <Ionicons name={m === 'live' ? 'videocam' : 'play-circle'} size={16} color={mode === m ? '#fff' : C.text} />
                 <Text style={[styles.segmentText, mode === m && { color: '#fff' }]}>{m === 'live' ? t("Live") : t("Videos")}</Text>
               </Pressable>
             ))}
           </View>
           <View style={{ flex: 1 }} />
-          <CartButton color={C.primary} />
+          <CartButton color={C.primaryText} />
         </Wrap>
       </View>
       <ScrollView>
@@ -45,7 +46,7 @@ export default function LiveList() {
             {CLIPS.map((c, i) => (
               <Pressable accessibilityRole="button" key={c.id} style={[styles.card, { width: w }]} onPress={() => router.push(`/feed?start=${i}`)}>
                 <LinearGradient colors={c.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.thumb, { height: w * 1.5 }]}>
-                  <Text style={{ fontSize: w * 0.38 }}>{c.product.emoji}</Text>
+                  <Text aria-hidden style={{ fontSize: w * 0.38 }}>{c.product.emoji}</Text>
                   <Ionicons name="play" size={22} color="#fff" style={styles.play} />
                   <View style={styles.likes}>
                     <Ionicons name="heart" size={11} color="#fff" />
@@ -124,7 +125,7 @@ const styles = themed(() => ({
   hostCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.25)', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   hostInitial: { color: '#fff', fontSize: 26, fontWeight: '900' },
   pinned: { position: 'absolute', bottom: 8, left: 8, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 6, padding: 3, paddingRight: 8 },
-  pinnedPrice: { color: C.primary, fontWeight: '800', fontSize: 12 },
+  pinnedPrice: { color: C.primaryText, fontWeight: '800', fontSize: 12 },
   streamTitle: { fontSize: 13, color: C.text, lineHeight: 17 },
   host: { fontSize: 11, color: C.muted },
 }));

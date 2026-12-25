@@ -105,7 +105,7 @@ export default function Haul() {
 const styles = themed(() => ({
   stats: { flexDirection: 'row', backgroundColor: C.card, paddingVertical: 16, marginBottom: 8 },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { fontSize: 18, fontWeight: '800', color: C.primary },
+  statValue: { fontSize: 18, fontWeight: '800', color: C.primaryText },
   statLabel: { fontSize: 11, color: C.muted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 8 },
   qty: { position: 'absolute', top: 6, right: 6, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 8, paddingHorizontal: 6 },

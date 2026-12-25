@@ -14,6 +14,7 @@ import { success, tap } from '../lib/haptics';
 import { useNow } from '../lib/hooks';
 import { useShop } from '../store/useShop';
 import { toast } from '../store/useUi';
+import { heading } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -47,7 +48,7 @@ export default function Mega() {
         </Wrap>
         <Wrap style={styles.hero}>
           <Text style={styles.label}>{t(mega.label)}</Text>
-          <Text style={styles.heroTitle}>{t("MEGA SALE")}</Text>
+          <Text {...heading(1)} style={styles.heroTitle}>{t("MEGA SALE")}</Text>
           <View style={styles.statusPill}>
             <View style={[styles.liveDot, !mega.live && { backgroundColor: '#FDE68A' }]} />
             <Text style={styles.statusText}>{mega.live ? 'LIVE NOW · ends in' : t("Starts in")}</Text>
@@ -68,7 +69,7 @@ export default function Mega() {
           {PERKS.map((p) => (
             <View key={p.title} style={styles.perk}>
               <View style={styles.perkIcon}>
-                <Ionicons name={p.icon} size={20} color={C.primary} />
+                <Ionicons name={p.icon} size={20} color={C.primaryText} />
               </View>
               <Text style={styles.perkTitle}>{t(p.title)}</Text>
               <Text style={styles.perkSub}>{t(p.sub)}</Text>
@@ -83,7 +84,7 @@ export default function Mega() {
               const has = claimed.includes(v.id);
               return (
                 <View key={v.id} style={styles.voucher}>
-                  <Ionicons name={v.kind === 'shipping' ? 'car' : 'ticket'} size={26} color={C.primary} />
+                  <Ionicons name={v.kind === 'shipping' ? 'car' : 'ticket'} size={26} color={C.primaryText} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontWeight: '800', color: C.text, fontSize: 16 }}>{t(v.title)}</Text>
                     <Text style={{ color: C.muted, fontSize: 12 }}>{t(v.subtitle)}</Text>
@@ -148,8 +149,8 @@ const styles = themed(() => ({
   perkSub: { fontSize: 10, color: C.muted, textAlign: 'center' },
   card: { backgroundColor: C.card, marginBottom: 8 },
   voucher: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.primarySoft, borderRadius: R.md, padding: 12 },
-  drops: { fontSize: 11, fontWeight: '700', color: C.preferred },
+  drops: { fontSize: 11, fontWeight: '700', color: C.preferredText },
   picksHead: { backgroundColor: C.card, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 3, borderColor: C.primary },
-  picksTitle: { color: C.primary, fontWeight: '900', letterSpacing: 1 },
+  picksTitle: { color: C.primaryText, fontWeight: '900', letterSpacing: 1 },
   picksSub: { color: C.muted, fontSize: 12, marginTop: 2 },
 }));

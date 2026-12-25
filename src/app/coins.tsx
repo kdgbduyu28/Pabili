@@ -112,13 +112,13 @@ export default function CoinsShop() {
             {COIN_ITEMS.map((item) => (
               <View key={item.id} style={styles.row}>
                 <View style={styles.rowIcon}>
-                  <Ionicons name={item.icon} size={22} color={C.primary} />
+                  <Ionicons name={item.icon} size={22} color={C.primaryText} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowTitle}>{t(item.title)}</Text>
                   <Text style={styles.sub}>{t(item.sub)}</Text>
                 </View>
-                <Button title={`${item.cost}`} small onPress={() => redeem(item)} disabled={coins < item.cost} />
+                <Button title={t('{n} coins', { n: item.cost })} small onPress={() => redeem(item)} disabled={coins < item.cost} />
               </View>
             ))}
           </View>
@@ -137,7 +137,7 @@ const styles = themed(() => ({
   deals: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 12 },
   deal: { width: 140, gap: 4, alignItems: 'flex-start' },
   dealName: { fontSize: 12, color: C.text },
-  dealPrice: { color: C.primary, fontWeight: '900', fontSize: 16 },
+  dealPrice: { color: C.primaryText, fontWeight: '900', fontSize: 16 },
   strike: { color: C.faint, fontSize: 11, fontWeight: '400', textDecorationLine: 'line-through' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   rowIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },

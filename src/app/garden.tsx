@@ -13,6 +13,7 @@ import { bump, success, tap } from '../lib/haptics';
 import { play } from '../lib/sound';
 import { Farm, useShop } from '../store/useShop';
 import { toast } from '../store/useUi';
+import { heading, progress } from '../lib/a11y';
 import { C, R, themed } from '../theme';
 import { t } from '../i18n';
 
@@ -119,9 +120,9 @@ export default function Garden() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 24 }}>
         <Wrap style={styles.top}>
           <Pressable accessibilityRole="button" onPress={back} hitSlop={10} accessibilityLabel={t("Back")}>
-            <Ionicons name="arrow-back" size={24} color={C.text} />
+            <Ionicons name="arrow-back" size={24} color="#14532D" />
           </Pressable>
-          <Text style={styles.title}>{t("Pabili Garden")}</Text>
+          <Text {...heading(1)} style={styles.title}>{t("Pabili Garden")}</Text>
           <View style={styles.coinPill}>
             <Coin size={16} />
             <Text style={{ fontWeight: '700', color: C.text }}>{coins}</Text>
@@ -153,7 +154,7 @@ export default function Garden() {
           </View>
 
           <View style={styles.progressWrap}>
-            <View style={styles.track}>
+            <View {...progress(t('Growth'), farm.points / HARVEST_AT)} style={styles.track}>
               <View style={[styles.fill, { width: `${Math.round((farm.points / HARVEST_AT) * 100)}%` }]} />
             </View>
             <Text style={styles.progressText}>
@@ -180,7 +181,7 @@ export default function Garden() {
 
           {prize && (
             <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.prize}>
-              <Ionicons name="gift" size={34} color={C.primary} />
+              <Ionicons name="gift" size={34} color={C.primaryText} />
               <Text style={styles.prizeTitle}>{t('You harvested {prize}!', { prize: t(prize.label) })}</Text>
               <Text style={styles.actionSub}>{t('A new {plant} seed is planted.', { plant: t(PLANTS[farm.plant % PLANTS.length]).toLowerCase() })}</Text>
               {prize.voucher && <Button title={t("See my vouchers")} small variant="outline" onPress={() => router.push('/vouchers')} />}
@@ -198,7 +199,7 @@ export default function Garden() {
 
 const styles = themed(() => ({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, paddingHorizontal: 14 },
-  title: { flex: 1, fontSize: 18, fontWeight: '800', color: C.text },
+  title: { flex: 1, fontSize: 18, fontWeight: '800', color: '#14532D' },
   coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.card, borderRadius: R.pill, paddingHorizontal: 10, paddingVertical: 4 },
   plantName: { fontSize: 24, fontWeight: '900', color: '#14532D', marginTop: 8 },
   stage: { color: '#166534', marginTop: 2 },

@@ -14,6 +14,7 @@ import { compact, peso } from '../../lib/format';
 import { bump, success } from '../../lib/haptics';
 import { useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
+import { choice } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -36,8 +37,8 @@ export default function ShopScreen() {
         title={shop.name}
         cart
         right={
-          <Pressable accessibilityRole="button" onPress={() => router.push(`/chat/${shop.id}`)} hitSlop={8} accessibilityLabel="Chat with shop">
-            <Ionicons name="chatbubble-ellipses-outline" size={22} color={C.primary} />
+          <Pressable accessibilityRole="button" onPress={() => router.push(`/chat/${shop.id}`)} hitSlop={8} accessibilityLabel={t('Chat with shop')}>
+            <Ionicons name="chatbubble-ellipses-outline" size={22} color={C.primaryText} />
           </Pressable>
         }
       />
@@ -97,17 +98,17 @@ export default function ShopScreen() {
               }}
               style={styles.voucher}
             >
-              <Ionicons name="pricetag" size={18} color={C.primary} />
+              <Ionicons name="pricetag" size={18} color={C.primaryText} />
               <Text style={{ flex: 1, color: C.text, fontSize: 13 }}>
                 <Text style={{ fontWeight: '800' }}>{peso(v.value)} off</Text> min. spend {peso(v.minSpend)}
               </Text>
-              <Text style={{ color: claimed ? C.muted : C.primary, fontWeight: '700', fontSize: 12 }}>{claimed ? t("Claimed") : t("Claim")}</Text>
+              <Text style={{ color: claimed ? C.muted : C.primaryText, fontWeight: '700', fontSize: 12 }}>{claimed ? t("Claimed") : t("Claim")}</Text>
             </Pressable>
 
             {cats.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cats}>
                 {[null, ...cats].map((c) => (
-                  <Pressable accessibilityRole="button" key={c ?? 'all'} onPress={() => setCat(c)} style={[styles.cat, cat === c && styles.catOn]}>
+                  <Pressable {...choice('radio', cat === c)} key={c ?? 'all'} onPress={() => setCat(c)} style={[styles.cat, cat === c && styles.catOn]}>
                     <Text style={[styles.catText, cat === c && { color: '#fff' }]}>{c ? getCategory(c)?.name : t('All ({n})', { n: all.length })}</Text>
                   </Pressable>
                 ))}

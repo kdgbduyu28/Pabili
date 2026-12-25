@@ -16,6 +16,7 @@ import { IconName } from '../../components/Icon';
 import { ORDER_TABS, orderStatus, orderTab } from '../../lib/orders';
 import { CHECKIN_REWARDS, keptInWallet, streak, useShop } from '../../store/useShop';
 import { toast } from '../../store/useUi';
+import { heading, progress } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { monthSpent } from '../../lib/budget';
 import { t } from '../../i18n';
@@ -90,7 +91,7 @@ export default function Me() {
               <Ionicons name="person" size={34} color={C.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{address.name}</Text>
+              <Text {...heading(1)} style={styles.name}>{address.name}</Text>
               <View style={styles.memberPill}>
                 <Ionicons name={tier.icon} size={13} color="#fff" />
                 <Text style={styles.memberText}>{t('{tier} Member', { tier: t(tier.name) })}</Text>
@@ -112,7 +113,7 @@ export default function Me() {
           {goal ? (
             <Pressable accessibilityRole="button" style={styles.goal} onPress={() => router.push('/goal')}>
               <View style={styles.goalHead}>
-                <Ionicons name={goal.reachedAt ? 'trophy' : 'flag'} size={14} color={C.primary} />
+                <Ionicons name={goal.reachedAt ? 'trophy' : 'flag'} size={14} color={C.primaryText} />
                 <Text style={styles.goalName} numberOfLines={1}>
                   {t(goal.name)}
                 </Text>
@@ -120,7 +121,7 @@ export default function Me() {
                   {peso(Math.min(kept, goal.amount))} / {peso(goal.amount)}
                 </Text>
               </View>
-              <View style={styles.goalTrack}>
+              <View {...progress(t(goal.name), kept / goal.amount)} style={styles.goalTrack}>
                 <LinearGradient
                   colors={C.grad}
                   start={{ x: 0, y: 0 }}
@@ -131,8 +132,8 @@ export default function Me() {
             </Pressable>
           ) : (
             <Pressable accessibilityRole="button" onPress={() => router.push('/goal')} style={styles.goalCta}>
-              <Ionicons name="flag-outline" size={14} color={C.primary} />
-              <Text style={{ color: C.primary, fontSize: 12, fontWeight: '600' }}>{t("Set a savings goal for this money")}</Text>
+              <Ionicons name="flag-outline" size={14} color={C.primaryText} />
+              <Text style={{ color: C.primaryText, fontSize: 12, fontWeight: '600' }}>{t("Set a savings goal for this money")}</Text>
             </Pressable>
           )}
         </View>
@@ -160,7 +161,7 @@ export default function Me() {
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
             <Coin size={22} />
             <Text style={{ flex: 1, marginLeft: 8, fontSize: 15, fontWeight: '600', color: C.text }}>{t('{n} Pabili Coins', { n: coins })}</Text>
-            <Ionicons name="flame" size={14} color={C.preferred} />
+            <Ionicons name="flame" size={14} color={C.preferredText} />
             <Text style={{ fontSize: 12, color: C.muted, marginLeft: 2 }}>{t('{n}-day streak', { n: run })}</Text>
           </View>
           <View style={styles.days}>
@@ -186,7 +187,7 @@ export default function Me() {
                 toast(`+${got} Pabili Coins!`, 'coin');
               }
             }}
-            style={[styles.checkBtn, checkedToday && { backgroundColor: C.faint }]}
+            style={[styles.checkBtn, checkedToday && { backgroundColor: C.neutral }]}
           >
             <Text style={styles.checkText}>
               {checkedToday ? t('Come back tomorrow for more coins') : t('Check in today to get {n} coins', { n: CHECKIN_REWARDS[day] })}
@@ -195,7 +196,7 @@ export default function Me() {
         </View>
 
         <Pressable accessibilityRole="button" style={[styles.card, styles.trophies]} onPress={() => router.push('/achievements')}>
-          <Ionicons name="trophy" size={22} color={C.coin} />
+          <Ionicons name="trophy" size={22} color={C.coinText} />
           <Text style={styles.trophyTitle}>
             Achievements <Text style={{ color: C.muted, fontWeight: '400' }}>{badgeCount}/{ACHIEVEMENTS.length}</Text>
           </Text>
@@ -270,7 +271,7 @@ const styles = themed(() => ({
     elevation: 3,
   },
   walletLabel: { fontSize: 12, color: C.muted, textTransform: 'uppercase', letterSpacing: 1 },
-  walletValue: { fontSize: 34, fontWeight: '900', color: C.primary, marginVertical: 2 },
+  walletValue: { fontSize: 34, fontWeight: '900', color: C.primaryText, marginVertical: 2 },
   walletNote: { fontSize: 12, color: C.muted, textAlign: 'center' },
   card: { backgroundColor: C.card, marginBottom: 8 },
   tabs: { flexDirection: 'row', paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line },
