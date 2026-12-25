@@ -20,7 +20,9 @@ export default function Addresses() {
       <Header title={t('My Addresses')} />
       <ScrollView>
         <Wrap style={{ maxWidth: 640 }}>
-          <Text style={styles.section}>{t('Address')}</Text>
+          <Text style={styles.section}>
+            {t('This is only used to make the checkout feel real. It stays on this device and nothing is ever shipped.')}
+          </Text>
           {book.map((a) => (
             <AddressCard
               key={a.id}

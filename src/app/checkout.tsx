@@ -326,13 +326,16 @@ export default function Checkout() {
                     </Pressable>
                   ))}
                 </View>
-                <Text style={styles.small}>{t("Free gift wrap. You'll get a link to send so they can unwrap it on their phone.")}</Text>
+                <Text style={styles.small}>{t("Free gift wrap. You'll get a link to send so they can unwrap it on their phone.")} {t('The name and message are part of that link, and nothing real is sent.')}</Text>
               </Animated.View>
             )}
           </View>
 
           <View style={styles.card}>
             <Text {...heading(2)} style={[styles.optTitle, { padding: 12, paddingBottom: 4 }]}>{t("Payment Method")}</Text>
+            <Text style={[styles.small, { paddingHorizontal: 12, paddingBottom: 12 }]}>
+              {t('All of these are pretend and charge ₱0. Pabili never asks for card, bank or e-wallet details, so never type them here.')}
+            </Text>
             {PAYMENTS.map((p) => {
               const on = payment === p.id;
               return (

@@ -931,4 +931,13 @@ export const fil: Record<string, string> = {
   'You already have this voucher. Use it first.': 'Mayroon ka na ng voucher na ito. Gamitin mo muna.',
   'Your plant is fully grown. Harvest it first.': 'Lubos nang lumaki ang tanim mo. Anihin mo muna.',
   'Shipping on this order is already free': 'Libre na ang shipping ng order na ito',
+
+  // Nothing here is real
+  'All of these are pretend and charge ₱0. Pabili never asks for card, bank or e-wallet details, so never type them here.':
+    'Kunwari lang ang lahat ng ito at ₱0 ang singil. Hindi kailanman hihingi ang Pabili ng detalye ng card, bangko o e-wallet, kaya huwag itong i-type dito.',
+  'This is only used to make the checkout feel real. It stays on this device and nothing is ever shipped.':
+    'Ginagamit lang ito para magmukhang totoo ang checkout. Nasa device na ito lang ito at walang ipapadala.',
+  'The name and message are part of that link, and nothing real is sent.': 'Kasama sa link ang pangalan at mensahe, at walang totoong ipapadala.',
+  "Pretend chat: replies are automatic and stay on this device. Don't share real personal or payment details.":
+    'Kunwaring chat: awtomatiko ang mga sagot at nasa device na ito lang. Huwag magbigay ng totoong personal o payment na detalye.',
 };

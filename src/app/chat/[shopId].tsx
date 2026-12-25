@@ -67,6 +67,7 @@ export default function Chat() {
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '700', color: C.text }}>{shop.name}</Text>
               <Text style={styles.small}>{t('Usually replies within minutes · {pct}% response rate', { pct: shop.responseRate })}</Text>
+              <Text style={styles.small}>{t("Pretend chat: replies are automatic and stay on this device. Don't share real personal or payment details.")}</Text>
             </View>
           </View>
 
