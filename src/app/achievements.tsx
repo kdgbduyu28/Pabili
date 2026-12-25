@@ -37,7 +37,7 @@ export default function Achievements() {
             {sorted.map((a) => {
               const at = unlocked[a.id];
               return (
-                <View key={a.id} style={[styles.badge, { width: w }, !at && { opacity: 0.55 }]}>
+                <View key={a.id} style={[styles.badge, { width: w }]}>
                   <View style={[styles.medal, { backgroundColor: at ? a.color : '#E4E4E7' }]}>
                     <Ionicons name={at ? a.icon : 'lock-closed'} size={28} color="#fff" />
                   </View>

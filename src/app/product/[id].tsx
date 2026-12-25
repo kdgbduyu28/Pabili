@@ -36,7 +36,7 @@ import { bump, success, tap, warn } from '../../lib/haptics';
 import { useGrid, useMeasuredWidth, useNow } from '../../lib/hooks';
 import { Question, useShop } from '../../store/useShop';
 import { toast, useUi } from '../../store/useUi';
-import { choice, heading } from '../../lib/a11y';
+import { choice as option, heading } from '../../lib/a11y';
 import { C, R, themed } from '../../theme';
 import { t } from '../../i18n';
 
@@ -606,7 +606,7 @@ function ProductDetail({ p }: { p: Product }) {
                   const on = choice[g.name] === o;
                   return (
                     <Pressable
-                      {...choice('radio', on)}
+                      {...option('radio', on)}
                       key={o}
                       onPress={() => {
                         tap();
@@ -672,7 +672,7 @@ function ProductDetail({ p }: { p: Product }) {
           </Text>
           <View style={styles.options}>
             {targets.map((x) => (
-              <Pressable {...choice('radio', priceTarget === x)} key={x} onPress={() => saveAlert(x)} style={[styles.option, priceTarget === x && styles.optionOn]}>
+              <Pressable {...option('radio', priceTarget === x)} key={x} onPress={() => saveAlert(x)} style={[styles.option, priceTarget === x && styles.optionOn]}>
                 <Text style={[styles.optionText, priceTarget === x && { color: C.primaryText }]}>
                   {peso(x)}
                   {x === histLow.price ? ` · ${t('30-day low')}` : ''}

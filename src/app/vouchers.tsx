@@ -27,8 +27,8 @@ export default function Vouchers() {
             const isClaimed = claimed.includes(v.id);
             const isUsed = !isClaimed && used.includes(v.id);
             return (
-              <View key={v.id} style={[styles.voucher, isUsed && { opacity: 0.5 }]}>
-                <View style={[styles.stub, v.kind === 'shipping' && { backgroundColor: C.ship }]}>
+              <View key={v.id} style={styles.voucher}>
+                <View style={[styles.stub, v.kind === 'shipping' && { backgroundColor: C.ship }, isUsed && { backgroundColor: C.neutral }]}>
                   <Ionicons name={v.kind === 'shipping' ? 'car' : 'ticket'} size={28} color="#fff" />
                   <Text style={styles.stubText}>{v.kind === 'shipping' ? 'FREE SHIP' : 'PABILI'}</Text>
                 </View>
